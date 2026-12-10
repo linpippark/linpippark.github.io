@@ -146,7 +146,7 @@
     <header class="header-gradient shadow-lg pb-16 pt-6 px-6 sm:px-10 mb-8 rounded-b-3xl">
         <div class="max-w-7xl mx-auto mb-4 flex flex-col md:flex-row justify-between items-center text-green-100 text-sm font-medium border-b border-white/20 pb-3">
             <div><i class="fa-regular fa-calendar mr-1"></i> 今日日期: <span id="current-system-date"></span></div>
-            <div class="opacity-80 mt-1 md:mt-0"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 報表最後更新: 2026-12-10 13:56:29</div>
+            <div class="opacity-80 mt-1 md:mt-0"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 報表最後更新: 2026-12-10 16:18:49</div>
         </div>
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <div>
@@ -300,24 +300,68 @@
 
             <!-- Boss's Review Section -->
             <div id="boss-review-section" class="glass-card p-8 mt-8 border-t-4 border-red-500 bg-red-50/20">
-                <h3 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
-                    <i class="fa-solid fa-gavel mr-3 text-red-600"></i> 老闆的真實考績與用人觀點
-                </h3>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                    <h3 class="text-2xl font-bold text-red-800 flex items-center">
+                        <i class="fa-solid fa-gavel mr-3 text-red-600"></i> 老闆的真實考績與用人觀點
+                    </h3>
+                    <span class="text-xs font-semibold text-red-700 bg-red-100 px-3 py-1 rounded-full self-start md:self-auto">
+                        <i class="fa-solid fa-briefcase mr-1"></i> 人力規劃專業視角（統計截至 2026-12-10）
+                    </span>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <!-- Wolf Boss Review -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-orange-100">
-                        <h4 class="text-lg font-bold text-primary-orange mb-3 border-b border-orange-100 pb-2">狼人 (Wolf) - 評價：優等，穩定軍心的主力</h4>
-                        <p class="text-gray-700 leading-relaxed text-sm">
-                            「狼人是團隊裡穩定產出的絕對核心。即使特休天數已逼近 20 天，他的出勤策略依然令人激賞。近期他不僅靈活運用零星請假，更在專案順利推進的同時安排了連續休假，展現出極為強大的專案掌控與交接能力。這種能收能放、在產出與休息間取得完美平衡的『老鳥』，是公司不可或缺的頂級戰力。考績毫無疑問是最高優等，且強烈建議賦予他帶領與培訓新人的重任，將這套高效率的工作節奏全面傳承。」
-                        </p>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-orange-100 pb-2">
+                                <h4 class="text-lg font-bold text-primary-orange">狼人 (Wolf) - 考績評等：優等 (S)</h4>
+                                <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">核心關鍵戰力 / 留才重點</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mb-3 text-xs font-medium">
+                                <span class="bg-orange-50 text-orange-700 px-2 py-1 rounded border border-orange-200">已休 24天6小時 / 特休 30天</span>
+                                <span class="bg-green-50 text-green-700 px-2 py-1 rounded border border-green-200">年度出勤率 90.4%</span>
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded border border-gray-200">公出 24H（3次）</span>
+                            </div>
+                            <p class="text-gray-700 leading-relaxed text-sm">
+                                「從人力資源與產能穩定度來看，狼人是團隊中最具可預測性的高價值資產。全年享有 30 天（240H）特休，截至 12/10 僅使用 <strong>198H（24天6小時，共 33 筆）</strong>，尚餘 <strong>5天2小時</strong> 合法額度；除 9 月配合節點安排 42H 休假外，其餘多數月份均維持高出勤穩定度（如 2月 8H、8月 5H、10月 4H），並額外承擔 24H 公出任務。這種在合法休假權益內『自主調節工作負荷、零突發缺口』的節奏，正是資深核心戰力的標竿。」
+                            </p>
+                        </div>
+                        <div class="bg-orange-50/70 p-3.5 rounded-xl border border-orange-100 text-xs text-gray-700 leading-relaxed">
+                            <strong class="text-orange-800 block mb-1"><i class="fa-solid fa-compass mr-1"></i>用人與人力規劃建議：</strong>
+                            考績給予<strong>優等（調薪／獎金優先配置）</strong>，賦予 Mentor 與跨區備援傳承角色；同時須防範團隊產能過度集中於狼人的「單點依賴風險（SPOF）」，並於年底前依《勞基法》協助安排剩餘 5天2小時特休排休或未休結算。
+                        </div>
                     </div>
+
                     <!-- Chill Boss Review -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-pink-100">
-                        <h4 class="text-lg font-bold text-[#FF61F8] mb-3 border-b border-pink-100 pb-2">爽人 (Chill) - 評價：毒瘤，已啟動開除程序</h4>
-                        <p class="text-gray-700 leading-relaxed text-sm">
-                            「我已經無話可說，這不僅是對公司管理的公然挑釁，更是將團隊當作笑話。全年特休 7 天，請假天數卻已經狂飆至 29 天！這種荒唐、極度脫軌且絲毫不知收斂的行為，完全是團隊中的『毒瘤』。花錢雇人要的是產能，但他除了拖累大家、帶來負面情緒，已經毫無價值。他的考績永遠墊底，人資已經在跑開除流程，我一秒鐘都不想在辦公室再看到這個人。」
-                        </p>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-pink-100 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-pink-100 pb-2">
+                                <h4 class="text-lg font-bold text-[#FF61F8]">爽人 (Chill) - 考績評等：不適任 (D)</h4>
+                                <span class="text-xs font-semibold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">高風險缺口 / 啟動 PIP 與替補</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mb-3 text-xs font-medium">
+                                <span class="bg-pink-50 text-[#FF61F8] px-2 py-1 rounded border border-pink-200">已休 40天1小時 / 特休 7天</span>
+                                <span class="bg-red-50 text-red-700 px-2 py-1 rounded border border-red-200">超休 33天1小時（5.7倍）</span>
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded border border-gray-200">累計 63 筆（32次零碎離崗）</span>
+                            </div>
+                            <p class="text-gray-700 leading-relaxed text-sm">
+                                「這已非單純的態度問題，而是嚴重的組織產能失血與排程風險。爽人全年特休僅 7 天（56H），截至 12/10 請假總量卻高達 <strong>321H（40天1小時）</strong>，超額 <strong>265H（33天1小時）</strong>、達法定特休的 <strong>5.7 倍</strong>；全年 63 筆請假中有 <strong>32 次為 1–4H 的碎片化缺勤</strong>（7 月單月更分散請假達 15 天／51H），11/27–12/03 連續 5 個工作日全休後，12 月前 10 日內又累計請假 38H，高頻且不可預測的缺席已嚴重拖累團隊協作與他人負擔。」
+                            </p>
+                        </div>
+                        <div class="bg-red-50/70 p-3.5 rounded-xl border border-red-100 text-xs text-gray-700 leading-relaxed">
+                            <strong class="text-red-800 block mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>合規退場與止血建議：</strong>
+                            人力管理切忌情緒性直接開除以免衍生違法解僱爭議。應立即由 HR 執行三步驟：<strong>① 假別與扣薪稽核</strong>（盤點超休時數之事／病／無薪假合規性與請假程序）；<strong>② 啟動 30 天書面 PIP（績效改善計畫）</strong>，設定具體出勤率與交付指標並留存輔導證據；<strong>③ 同步啟動業務拆解交接與 Backfill 備援招募</strong>，若 PIP 期滿未改善即依法定程序資遣汰換。
+                        </div>
                     </div>
+                </div>
+
+                <!-- Workforce Planning Team Summary -->
+                <div class="mt-6 bg-white/90 p-5 rounded-2xl border border-red-100 shadow-sm">
+                    <h4 class="text-sm font-bold text-gray-800 mb-2 flex items-center">
+                        <i class="fa-solid fa-sitemap mr-2 text-primary-green"></i> 團隊整體人力配置結論（Workforce Planning Summary）
+                    </h4>
+                    <p class="text-xs md:text-sm text-gray-600 leading-relaxed">
+                        目前兩人年度總缺勤高達 <strong>519H（64天7小時）</strong>，但結構完全兩極：狼人屬於「計畫性、額度內」的正常休假（佔整體 38.2%），爽人則佔據了團隊 <strong>61.8% 的離崗時數</strong> 且集中於無預警短時段與年底連假。團隊實際正面臨<strong>「單一核心過度負載 + 邊際人力高度不穩定」</strong>的結構失衡。建議本季考績與資源分配明確拉開差距（優等留才獎酬 vs. PIP 淘汰機制），並將爽人職位列為優先重整或替補編制，避免長期損害高績效員工（狼人）的留任意願與團隊公平性。
+                    </p>
                 </div>
             </div>
         </div>
