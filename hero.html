@@ -213,7 +213,7 @@
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">單位離職率與留才分析</h2>
-                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-info-circle mr-1"></i>基於2026/11/16各單位現職人數統計</p>
+                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-info-circle mr-1"></i>基於2026/12/15各單位現職人數統計</p>
                     </div>
                 </div>
                 
@@ -257,7 +257,7 @@
                         <ul class="text-sm text-gray-700 space-y-2">
                             <li class="flex items-start">
                                 <i class="fas fa-exclamation-triangle text-red-400 mt-1 mr-2 flex-shrink-0"></i>
-                                <div><strong class="text-red-600">行政支援單位高度警戒：</strong>「行一」再度出現離職狀況，離職率攀升至 60.0%，與「行二」(61.5%) 雙雙突破六成高風險水位。兩大行政單位歷史離職人數皆已超越現行編制，流動率顯著偏高。強烈建議深入檢視基層行政與支援體系的薪資結構、工作負荷與發展性，並加速落實留才措施。</div>
+                                <div><strong class="text-red-600">行政支援單位高度警戒：</strong>「行二」雖有新進 ACC 人員報到使離職率微降至 57.1%，但與「行一」(60.0%) 仍雙雙處於五成五以上的高風險水位。兩大行政單位歷史離職人數皆已超越現行編制，流動率顯著偏高。強烈建議深入檢視基層行政與支援體系的薪資結構、工作負荷與發展性，妥善協助新人融入並加速落實留才措施。</div>
                             </li>
                             <li class="flex items-start">
                                 <i class="fas fa-search text-green-500 mt-1 mr-2 flex-shrink-0"></i>
@@ -376,7 +376,7 @@
             data() {
                 return {
                     currentDate: '', // 今日日期
-                    lastUpdated: '2026/11/16 11:41:58', // 鎖定更新時間，重新整理不會變更
+                    lastUpdated: '2026/12/15 13:42:19', // 鎖定更新時間，重新整理不會變更
 
                     isNameMasked: true, // 姓名遮罩狀態
                     showCharts: false, // 新增：控制圖表區塊的顯示與隱藏
@@ -392,13 +392,13 @@
                     onboardChartInstance: null,
                     offboardChartInstance: null,
 
-                    // 單位現職人數參考資料(2026/11/16資料)
+                    // 單位現職人數參考資料(2026/12/15資料)
                     currentEmployees: {
                         '一組': 20,
                         '二組': 32,
                         '三組': 18,
                         '行一': 4,
-                        '行二': 5
+                        '行二': 6
                     },
 
                     // 初始資料載入 (使用自增 ID 以供操作)
@@ -443,7 +443,8 @@
                         { id: 70, date: '2026-08-24', originalName: '郭婉蓉', dept: '行二', remark: 'HR' },
                         { id: 72, date: '2026-09-29', originalName: '劉書丞', dept: '一組' },
                         { id: 73, date: '2026-10-12', originalName: '費彥誠', dept: '行一', remark: 'IT' },
-                        { id: 75, date: '2026-10-19', originalName: '鄭凱旭', dept: '二組' }
+                        { id: 75, date: '2026-10-19', originalName: '鄭凱旭', dept: '二組' },
+                        { id: 77, date: '2026-12-15', originalName: '陳珮晴', dept: '行二', remark: 'ACC' }
                     ],
 
                     // 離職資料
