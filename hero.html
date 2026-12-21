@@ -213,7 +213,7 @@
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-gray-800">單位離職率與留才分析</h2>
-                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-info-circle mr-1"></i>基於2026/12/15各單位現職人數統計</p>
+                        <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-info-circle mr-1"></i>基於2026/12/21各單位現職人數統計</p>
                     </div>
                 </div>
                 
@@ -260,12 +260,12 @@
                                 <div><strong class="text-red-600">行政支援單位高度警戒：</strong>「行二」雖有新進 ACC 人員報到使離職率微降至 57.1%，但與「行一」(60.0%) 仍雙雙處於五成五以上的高風險水位。兩大行政單位歷史離職人數皆已超越現行編制，流動率顯著偏高。強烈建議深入檢視基層行政與支援體系的薪資結構、工作負荷與發展性，妥善協助新人融入並加速落實留才措施。</div>
                             </li>
                             <li class="flex items-start">
-                                <i class="fas fa-search text-green-500 mt-1 mr-2 flex-shrink-0"></i>
-                                <div><strong class="text-green-600">一組持續回穩：</strong>受惠於新進人員陸續報到，「一組」離職率進一步降至 23.1%，穩定度持續提升。建議 HR 協助新進人員融入，並持續關懷該單位的專案壓力，以穩固團隊戰力。</div>
+                                <i class="fas fa-search text-orange-400 mt-1 mr-2 flex-shrink-0"></i>
+                                <div><strong class="text-orange-600">一組轉為需注意：</strong>「一組」近期新增離職人員（且為今年 8 月報到的新進人員），離職率由 23.1% 攀升至 26.9%，高於「二組」(25.6%) 與「三組」(25.0%)。建議 HR 關注新進人員報到後三至四個月的適應狀況與專案壓力，並強化新人關懷與留任輔導。</div>
                             </li>
                             <li class="flex items-start">
                                 <i class="fas fa-users-cog text-orange-400 mt-1 mr-2 flex-shrink-0"></i>
-                                <div><strong class="text-orange-600">核心業務單位流動浮動：</strong>「二組」近期新增離職人員，離職率微升至 25.6%，與「三組」(25.0%) 同步觸及需注意門檻。目前核心三大單位中僅「一組」(23.1%) 維持在穩定區間。建議 HR 關注業務單位的專案壓力與工作負荷，並落實關鍵技術傳承與經驗留存。</div>
+                                <div><strong class="text-orange-600">核心業務單位全面觸及警戒線：</strong>隨著「一組」(26.9%) 出現離職，加上「二組」(25.6%) 與「三組」(25.0%)，三大核心業務單位離職率已全面達到 25% 以上的「需注意」門檻。建議 HR 全面盤點各組的專案負荷與工作分配，並落實關鍵技術傳承與新人留才機制。</div>
                             </li>
                         </ul>
                     </div>
@@ -376,7 +376,7 @@
             data() {
                 return {
                     currentDate: '', // 今日日期
-                    lastUpdated: '2026/12/15 13:42:19', // 鎖定更新時間，重新整理不會變更
+                    lastUpdated: '2026/12/21 08:48:24', // 鎖定更新時間，重新整理不會變更
 
                     isNameMasked: true, // 姓名遮罩狀態
                     showCharts: false, // 新增：控制圖表區塊的顯示與隱藏
@@ -392,9 +392,9 @@
                     onboardChartInstance: null,
                     offboardChartInstance: null,
 
-                    // 單位現職人數參考資料(2026/12/15資料)
+                    // 單位現職人數參考資料(2026/12/21資料)
                     currentEmployees: {
-                        '一組': 20,
+                        '一組': 19,
                         '二組': 32,
                         '三組': 18,
                         '行一': 4,
@@ -485,7 +485,8 @@
                         { id: 67, date: '2026-08-14', originalName: '黃智凱', dept: '一組' },
                         { id: 71, date: '2026-08-31', originalName: '李韋德', dept: '行一' },
                         { id: 74, date: '2026-10-12', originalName: '陶昌榮', dept: '行一' },
-                        { id: 76, date: '2026-11-17', originalName: '陳泓佑', dept: '二組' }
+                        { id: 76, date: '2026-11-17', originalName: '陳泓佑', dept: '二組' },
+                        { id: 78, date: '2026-12-04', originalName: '徐佳琨', dept: '一組' }
                     ]
                 }
             },
