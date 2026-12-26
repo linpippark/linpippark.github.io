@@ -1,763 +1,2489 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>數學宇宙大冒險</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <!-- 引入 Tone.js 用於音效 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
-        
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: #0b1021;
-            color: #fff;
-            min-height: 100vh;
-            overflow-x: hidden;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* 讓 Canvas 背景固定在最底層 */
-        #space-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-        }
-
-        /* 玻璃透視面板效果 */
-        .glass-panel {
-            background: rgba(20, 30, 60, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 1rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            position: relative;
-            z-index: 1;
-        }
-
-        /* 卡片懸浮特效 */
-        .card-hover {
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        .card-hover:hover {
-            transform: translateY(-5px) scale(1.03);
-            box-shadow: 0 15px 30px rgba(0,255,255,0.3);
-            border-color: rgba(0,255,255,0.5);
-        }
-
-        /* 難度選擇按鈕動畫 */
-        .difficulty-btn {
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .difficulty-btn:hover {
-            transform: scale(1.05);
-        }
-        
-        /* 全螢幕視覺特效層 */
-        #fx-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 100;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        /* 隱藏滾動條 */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大甲・苑裡・清水 家族鐵道旅行手冊（2027/01/01–01/03）</title>
+  <!-- 載入圓潤可愛繁體中文字體 Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Lucide 圖示庫 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFDF6;
+      background-image: radial-gradient(#E8DCC8 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: #3D312A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::selection {
+      background-color: #FFE4E6;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0.35; transform: scale(1.015); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .carousel-fade {
+      animation: fadeSlide 0.45s ease-out;
+    }
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, -12px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -10px); }
+    }
+    .toast-anim {
+      animation: toastPop 2.5s ease forwards;
+    }
+  </style>
 </head>
-<body class="flex flex-col items-center">
-    <!-- 動態星空背景 -->
-    <canvas id="space-canvas"></canvas>
-    <!-- 全螢幕特效覆蓋層 -->
-    <div id="fx-overlay"></div>
+<body class="min-h-screen pb-28 md:pb-12">
 
-    <div class="w-full max-w-6xl p-4 md:p-8 flex flex-col items-center relative z-10">
-        
-        <header class="text-center mb-6 w-full mt-2">
-            <h1 class="text-4xl md:text-5xl font-black mb-2 tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">
-                <i class="fas fa-rocket mr-2 text-white"></i>數學宇宙大冒險
-            </h1>
-            <p class="text-gray-300">誰能先建立 10 座星際基地，誰就是宇宙霸主！</p>
-        </header>
+  <!-- 輕量浮動提示 Toast（取代 alert/confirm） -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div id="toast-box" class="bg-[#3D312A] text-white px-5 py-2.5 rounded-full shadow-lg text-sm font-bold flex items-center gap-2 whitespace-nowrap">
+      <i data-lucide="sparkles" class="w-4 h-4 text-[#FDE047]"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
 
-        <!-- 玩家資訊區與日誌 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-8">
-            <!-- 玩家 1 (父母) -->
-            <div class="glass-panel p-5 border-l-4 border-l-blue-500" id="panel-p1">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-xl font-bold text-blue-300"><i class="fas fa-user-astronaut"></i> 指揮官 (爸爸/媽媽)</h2>
-                </div>
-                <div class="grid grid-cols-2 gap-3 text-sm">
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-coins text-yellow-400"></i> 星幣</span>
-                        <span id="p1-coins" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-gem text-purple-400"></i> 礦石</span>
-                        <span id="p1-ore" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-bolt text-yellow-200"></i> 能源</span>
-                        <span id="p1-energy" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-building text-green-400"></i> 基地</span>
-                        <span id="p1-bases" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-blue-900 bg-opacity-40 p-2 rounded flex justify-between items-center col-span-2 border border-blue-500/30">
-                        <span><i class="fas fa-shield-alt text-cyan-400"></i> 星際護盾</span>
-                        <span id="p1-shield" class="font-bold text-lg text-cyan-300">0</span>
-                    </div>
-                </div>
-                <div class="mt-3 text-xs text-gray-400">技能：建造基地資源需求減少。</div>
-            </div>
-
-            <!-- 任務日誌 -->
-            <div class="glass-panel p-4 flex flex-col h-64 md:h-auto">
-                <h3 class="text-center font-bold text-gray-200 mb-2 border-b border-gray-600 pb-2"><i class="fas fa-list-alt"></i> 航行日誌</h3>
-                <div id="game-log" class="flex-1 overflow-y-auto no-scrollbar space-y-2 text-sm text-gray-300 pr-2">
-                    <!-- 日誌內容會動態加入 -->
-                </div>
-            </div>
-
-            <!-- 玩家 2 (孩子) -->
-            <div class="glass-panel p-5 border-l-4 border-l-pink-500" id="panel-p2">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-xl font-bold text-pink-300"><i class="fas fa-child"></i> 小探險家 (孩子)</h2>
-                </div>
-                <div class="grid grid-cols-2 gap-3 text-sm">
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-coins text-yellow-400"></i> 星幣</span>
-                        <span id="p2-coins" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-gem text-purple-400"></i> 礦石</span>
-                        <span id="p2-ore" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-bolt text-yellow-200"></i> 能源</span>
-                        <span id="p2-energy" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-black bg-opacity-40 p-2 rounded flex justify-between items-center">
-                        <span><i class="fas fa-building text-green-400"></i> 基地</span>
-                        <span id="p2-bases" class="font-bold text-lg">0</span>
-                    </div>
-                    <div class="bg-pink-900 bg-opacity-40 p-2 rounded flex justify-between items-center col-span-2 border border-pink-500/30">
-                        <span><i class="fas fa-shield-alt text-cyan-400"></i> 星際護盾</span>
-                        <span id="p2-shield" class="font-bold text-lg text-cyan-300">0</span>
-                    </div>
-                </div>
-                <div class="mt-3 text-xs text-gray-400">技能：收集資源有 25% 機率雙倍。</div>
-            </div>
+  <!-- 頂部日系手帳導覽列 -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF6]/95 backdrop-blur-md border-b-2 border-dashed border-[#D6C7B2]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group cursor-pointer">
+        <div class="w-10 h-10 rounded-2xl bg-[#FF6B8B] border-2 border-[#3D312A] shadow-[2px_2px_0px_#3D312A] flex items-center justify-center text-white group-hover:rotate-6 transition-transform shrink-0">
+          <i data-lucide="train-front" class="w-5 h-5"></i>
         </div>
-
-        <!-- 控制台與答題區 -->
-        <div class="w-full">
-            <div class="glass-panel p-6" id="control-panel">
-                
-                <!-- 行動按鈕區 -->
-                <div id="action-buttons-container">
-                    <h2 class="text-2xl font-bold mb-4 text-center">選擇行動指令</h2>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <button onclick="prepareAction('collect')" class="bg-gradient-to-b from-purple-600 to-purple-900 hover:from-purple-500 hover:to-purple-700 p-4 rounded-xl font-bold card-hover flex flex-col items-center gap-2 border border-purple-500/50">
-                            <i class="fas fa-meteor text-3xl"></i>
-                            <span>探索收集</span>
-                        </button>
-                        <button onclick="prepareAction('shop')" class="bg-gradient-to-b from-yellow-600 to-yellow-900 hover:from-yellow-500 hover:to-yellow-700 p-4 rounded-xl font-bold card-hover flex flex-col items-center gap-2 border border-yellow-500/50">
-                            <i class="fas fa-shopping-cart text-3xl"></i>
-                            <span>星際商店</span>
-                        </button>
-                        <button onclick="prepareAction('build')" class="bg-gradient-to-b from-green-600 to-green-900 hover:from-green-500 hover:to-green-700 p-4 rounded-xl font-bold card-hover flex flex-col items-center gap-2 border border-green-500/50">
-                            <i class="fas fa-hammer text-3xl"></i>
-                            <span>建造基地</span>
-                        </button>
-                        <button onclick="prepareAction('chance')" class="bg-gradient-to-b from-red-600 to-red-900 hover:from-red-500 hover:to-red-700 p-4 rounded-xl font-bold card-hover flex flex-col items-center gap-2 border border-red-500/50">
-                            <i class="fas fa-dice text-3xl"></i>
-                            <span>命運機率</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 難度選擇區塊 (預設隱藏) -->
-                <div id="difficulty-selection" class="hidden mb-2 bg-gray-900 bg-opacity-80 p-6 rounded-xl border border-gray-600">
-                    <h3 class="text-center font-bold text-yellow-300 mb-4 text-xl"><i class="fas fa-exclamation-triangle mr-2"></i>選擇挑戰難度</h3>
-                    <div class="flex flex-col sm:flex-row justify-center gap-6">
-                        <button onclick="confirmAction('easy')" class="difficulty-btn bg-gradient-to-b from-green-600 to-green-800 hover:from-green-500 py-4 px-6 rounded-lg font-bold flex flex-col items-center flex-1 border border-green-400 shadow-[0_0_15px_rgba(34,197,94,0.4)]">
-                            <span class="text-2xl mb-2">簡單任務</span>
-                            <span class="text-sm text-green-200">基本獎勵</span>
-                        </button>
-                        <button onclick="confirmAction('hard')" class="difficulty-btn bg-gradient-to-b from-red-600 to-red-900 hover:from-red-500 py-4 px-6 rounded-lg font-bold flex flex-col items-center flex-1 border border-red-400 shadow-[0_0_15px_rgba(239,68,68,0.4)]">
-                            <span class="text-2xl mb-2">困難挑戰</span>
-                            <span class="text-sm text-red-200">資源升級 + 機率獲得護盾</span>
-                        </button>
-                    </div>
-                    <button onclick="cancelAction()" class="mt-6 w-full text-sm text-gray-400 hover:text-white underline text-center">取消行動</button>
-                </div>
-
-                <!-- 解題區塊 (預設隱藏) -->
-                <div id="problem-area" class="hidden mt-6 bg-blue-900 bg-opacity-40 p-6 rounded-xl border border-blue-500/50">
-                    <div class="flex justify-between items-center mb-4 border-b border-blue-700/50 pb-2">
-                        <h3 id="problem-title" class="font-bold text-xl text-blue-300">任務通訊...</h3>
-                        <span id="problem-category" class="text-xs px-2 py-1 rounded"></span>
-                    </div>
-                    <div class="mb-6 min-h-[80px] flex items-center justify-center">
-                        <p id="problem-text" class="text-lg text-center leading-relaxed"></p>
-                    </div>
-                    
-                    <div class="flex flex-col items-center gap-4">
-                        <div id="problem-inputs" class="flex gap-2">
-                            <!-- 輸入框會動態生成 -->
-                        </div>
-                        <p id="feedback-msg" class="h-6 font-bold"></p>
-                        <button id="submit-btn" onclick="checkAnswer()" class="bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-400 hover:to-blue-600 text-white font-bold py-2 px-10 rounded-full shadow-lg transition-transform hover:scale-105">
-                            確認發射
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 結束回合按鈕 (答對後顯示) -->
-                <div class="mt-6 flex justify-center hidden" id="end-turn-container">
-                    <button onclick="endTurn()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-full border border-gray-500 shadow-lg transition-transform hover:scale-105 flex items-center gap-2">
-                        <i class="fas fa-forward"></i> 結束回合，換人
-                    </button>
-                </div>
-            </div>
+        <div class="min-w-0">
+          <h1 class="font-black text-base sm:text-lg leading-tight tracking-wide text-[#3D312A] truncate">
+            大甲・苑裡・清水
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-[#8C7A6B] truncate">
+            2027/01/01–01/03 家族鐵道旅行手冊
+          </p>
         </div>
+      </button>
+
+      <!-- 雲端同步狀態膠囊 -->
+      <div id="cloud-badge" class="px-3 py-1.5 rounded-full border-2 border-[#3D312A] text-xs font-bold flex items-center gap-1.5 bg-[#FEF9C3] text-[#854D0E] shrink-0">
+        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+        <span id="cloud-status-text" class="hidden sm:inline">連線中...</span>
+      </div>
     </div>
 
-    <!-- 自訂訊息對話框 -->
-    <div id="alert-modal" class="fixed inset-0 bg-black bg-opacity-80 hidden items-center justify-center z-50 flex">
-        <div class="bg-gray-900 border-2 border-blue-500 rounded-xl p-6 max-w-md w-full mx-4 text-center shadow-[0_0_20px_rgba(59,130,246,0.5)] transform transition-all">
-            <h3 id="alert-title" class="text-2xl font-bold text-white mb-4">標題</h3>
-            <p id="alert-text" class="text-gray-300 mb-6 text-lg">內容</p>
-            <button onclick="closeAlert()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-8 rounded-full w-full transition-colors">確認</button>
-        </div>
-    </div>
+    <!-- 電腦版橫向分頁標籤 -->
+    <nav id="desktop-nav" class="hidden md:flex max-w-5xl mx-auto px-4 pb-2.5 gap-2 overflow-x-auto no-scrollbar"></nav>
+  </header>
 
-    <!-- 遊戲結束對話框 -->
-    <div id="game-over-modal" class="fixed inset-0 bg-black bg-opacity-90 hidden items-center justify-center z-50 flex flex-col">
-        <div class="text-center">
-            <h2 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-yellow-600 mb-6 animate-bounce">宇宙霸主誕生！</h2>
-            <p id="winner-text" class="text-3xl text-white mb-10 drop-shadow-md"></p>
-            <div class="flex justify-center gap-4 mb-10">
-                <i class="fas fa-star text-5xl text-yellow-400"></i>
-                <i class="fas fa-star text-6xl text-yellow-400 transform -translate-y-4"></i>
-                <i class="fas fa-star text-5xl text-yellow-400"></i>
-            </div>
-            <button onclick="location.reload()" class="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-400 hover:to-blue-500 text-white font-bold py-4 px-12 rounded-full text-2xl shadow-[0_0_20px_rgba(34,197,94,0.5)] transition-transform hover:scale-105 border-2 border-white">
-                再來一局
+  <!-- 主要內容容器 -->
+  <main id="app-main" class="max-w-5xl mx-auto px-4 pt-5 sm:pt-7"></main>
+
+  <!-- 手機版底部固定導覽列 -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF6]/95 backdrop-blur-md border-t-2 border-[#3D312A] px-2 py-1.5 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"></nav>
+
+  <!-- 主程式邏輯（純原生 JavaScript + 選配動態 Firebase 雲端同步） -->
+  <script type="module">
+    // =========================================================================
+    // 1. 靜態旅遊資料區（已同步《大甲苑裡清水家族鐵道旅行手冊_V1226.pdf》最新內容）
+    // =========================================================================
+
+    // 首頁輪播照片資料（行程相關 6 大實景，使用 Wikimedia Commons 實景圖 + 備援圖）
+    const HERO_SLIDES = [
+      {
+        title: '大甲鎮瀾宮',
+        subtitle: 'Day 2 上午｜百年媽祖信仰中心與地下文化館',
+        badge: 'Day 2・大甲古蹟',
+        dayKey: 'day2',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dajia_Jenn_Lann_Temple-06.2024-08-27.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/FFF0F3/E11D48?text=%E5%A4%A7%E7%94%B2%E9%8E%AE%E7%80%BE%E5%AE%AE'
+      },
+      {
+        title: '高美濕地保護區',
+        subtitle: 'Day 1 下午｜1/1 官方開放 08:00–16:13・白色風車與招潮蟹',
+        badge: 'Day 1・必訪海岸',
+        dayKey: 'day1',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E4%BF%9D%E8%AD%B7%E5%8D%80_Gaomei_Wetland_Preservation_Area_-_panoramio.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/E0F2FE/0284C7?text=%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E6%9C%A8%E6%A3%A7%E9%81%93'
+      },
+      {
+        title: '清水紫雲巖（觀音亭）',
+        subtitle: 'Day 1 中午｜清康熙元年創建・阿財米糕飯後散步祈福',
+        badge: 'Day 1・清水信仰',
+        dayKey: 'day1',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E6%B8%85%E6%B0%B4%E7%B4%AB%E9%9B%B2%E5%B7%96.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/FEF3C7/B45309?text=%E6%B8%85%E6%B0%B4%E7%B4%AB%E9%9B%B2%E5%B7%96'
+      },
+      {
+        title: '大甲林氏貞孝坊',
+        subtitle: 'Day 2 上午｜清代精緻石牌坊・三代同堂散步拍全家福',
+        badge: 'Day 2・百年石坊',
+        dayKey: 'day2',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E5%A4%A7%E7%94%B2%E6%9E%97%E6%B0%8F%E8%B2%9E%E5%AD%9D%E5%9D%8A.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/F3E8FF/7E22CE?text=%E6%9E%97%E6%B0%8F%E8%B2%9E%E5%AD%9D%E5%9D%8A'
+      },
+      {
+        title: '大甲文昌祠',
+        subtitle: 'Day 2 上午｜紅磚古書院・為國小六年級孩子祈求學業順利',
+        badge: 'Day 2・文昌加持',
+        dayKey: 'day2',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E5%A4%A7%E7%94%B2%E6%96%87%E6%98%8C%E7%A5%A02023.10.08.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/FEE2E2/B91C1C?text=%E5%A4%A7%E7%94%B2%E6%96%87%E6%98%8C%E7%A5%A0'
+      },
+      {
+        title: '台鐵海線・大甲車站',
+        subtitle: 'Day 1–3｜松山出發全程搭火車・慢遊大甲、清水與苑裡',
+        badge: '鐵道慢旅・不開車',
+        dayKey: 'day3',
+        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/DR2800_at_Dajia_Station_20230422.jpg?width=1200',
+        fallback: 'https://placehold.co/960x480/DCFCE7/15803D?text=%E5%8F%B0%E9%90%B5%E5%A4%A7%E7%94%B2%E8%BB%8A%E7%AB%99'
+      }
+    ];
+
+    // 導覽分頁設定
+    const NAV_TABS = [
+      { id: 'home', label: '首頁', icon: 'home', color: '#FF6B8B' },
+      { id: 'trains', label: '車班', icon: 'train-front', color: '#38BDF8' },
+      { id: 'hotel', label: '住宿', icon: 'bed-double', color: '#A855F7' },
+      { id: 'itinerary', label: '行程', icon: 'map-pin', color: '#F59E0B' },
+      { id: 'weather', label: '天氣', icon: 'cloud-sun', color: '#0EA5E9' },
+      { id: 'food', label: '美食', icon: 'utensils', color: '#FB7185' },
+      { id: 'budget', label: '費用', icon: 'wallet', color: '#22C55E' },
+      { id: 'packing', label: '行李', icon: 'check-square', color: '#F97316' }
+    ];
+
+    // 三日行程詳細資料（已同步 V1226 時刻、行李房、179 公車與 12/26 天氣追蹤）
+    const ITINERARY_DATA = {
+      day1: {
+        id: 'day1',
+        date: '2027/01/01 (五)',
+        shortTitle: 'Day 1',
+        theme: '清水午餐 + 紫雲巖 + 高美濕地',
+        highlight: '清水米糕 + 紫雲巖觀音亭 + 高美濕地木棧道 + 蔣公路夜市',
+        color: '#FF6B8B',
+        bgLight: '#FFF0F3',
+        items: [
+          {
+            id: 'd1-1',
+            time: '08:17 - 10:56',
+            duration: '2小時39分',
+            title: '松山搭 113 次自強號直達清水',
+            transport: '台鐵推拉式自強號 113 次（經海線）',
+            locationQuery: '台鐵清水車站',
+            photoTip: '松山車站出發全家合照、車窗海線風景',
+            note: '經大甲 10:46 不要下車！10:56 抵清水（10:57 開）。原票到大甲、續搭清水，上車後請主動找列車長補票（越站段差額），大甲後座位不保證。連假人多，請提早 20 分鐘到松山站。',
+            important: true,
+            foodIds: []
+          },
+          {
+            id: 'd1-2',
+            time: '11:00 - 11:20',
+            duration: '約20分鐘',
+            title: '清水車站寄放行李',
+            transport: '車站內步行',
+            locationQuery: '台鐵清水車站',
+            photoTip: '清水車站外觀留影',
+            note: '置物櫃在 1 樓廁所旁（中型 4 櫃約 $20/時、大型 2 櫃約 $30/時，05:00-23:50，櫃位少可能滿）。備案：行李房官方 08:00-18:00（04-2622-2021，1/1 是否營業官網未載【待確認】，取行李請於 18:00 前）。貴重物品隨身帶。',
+            foodIds: []
+          },
+          {
+            id: 'd1-3',
+            time: '11:30 - 12:10',
+            duration: '約40分鐘',
+            title: '阿財米糕午餐',
+            transport: '步行約 15-20 分鐘（長輩累可搭計程車）',
+            locationQuery: '阿財米糕店 台中市清水區西寧路105號',
+            photoTip: '淋上靈魂肉燥的財伯米糕特寫、柴魚湯',
+            note: '散步路線：出前站 → 中正街往北 → 光華路右轉 → 中山路左轉往北 → 西寧路左轉（中興街口、斜對面全聯）。假日可能排隊。',
+            foodIds: ['qs-1']
+          },
+          {
+            id: 'd1-4',
+            time: '12:10 - 12:50',
+            duration: '步行10分 + 參拜30分',
+            title: '散步至清水紫雲巖參拜',
+            transport: '沿西寧路往東散步',
+            locationQuery: '清水紫雲巖 台中市清水區大街路206號',
+            photoTip: '紫雲巖壯麗牌樓、清康熙古廟建築細節',
+            note: '沿西寧路往東走到底接大街路，右轉見牌樓即達。在地稱「觀音亭」，創建於清康熙元年（1662年），每日 04:00-23:00。過馬路請牽好長輩與孩子。',
+            foodIds: []
+          },
+          {
+            id: 'd1-5',
+            time: '12:50 - 13:15',
+            duration: '約25分鐘',
+            title: '回中山路買清水伴手禮',
+            transport: '步行往中山董公街口移動',
+            locationQuery: '梧棲小鎮鹹蛋糕 清水中山路297號',
+            photoTip: '復古鹹蛋糕與杏仁薄餅伴手禮袋',
+            note: '順路買「梧棲小鎮鹹蛋糕」（中山路297號）與「喜利廉杏仁薄餅」（中山路333號）。提袋精簡，13:25 前抵達「中山董公街口」站牌！',
+            foodIds: ['qs-2', 'qs-3']
+          },
+          {
+            id: 'd1-6',
+            time: '約 13:34 - 13:54',
+            duration: '約20分鐘',
+            title: '搭 179 公車前往高美濕地（不要等 178！）',
+            transport: '台中公車 179 路假日班次（往台中海洋館）',
+            locationQuery: '中山董公街口 公車站 清水',
+            photoTip: '沿途海線田園與風車逐漸出現的景色',
+            note: '關鍵班次！13:30 是 179 路假日班次（178 假日中午僅 14:30 一班，千萬不要等 178！）。在「中山董公街口」北上側上車（距阿財約186公尺），「高美濕地」站下車。小巴座位有限，長輩想保證座位可回清水車站起站搭 13:30。',
+            important: true,
+            foodIds: []
+          },
+          {
+            id: 'd1-7',
+            time: '約 13:54 - 15:20',
+            duration: '約1小時25分',
+            title: '高美濕地木棧道賞景',
+            transport: '戶外步行',
+            locationQuery: '高美濕地木棧道',
+            photoTip: 'S 型蜿蜒木棧道、一整排巨大白色風車、招潮蟹與彈塗魚特寫',
+            note: '1/1 木棧道官方開放 08:00–16:13（已確認），15:20 前往回走最安心！預報 ≥6 級東北風、體感最低 9°C，務必穿防風連帽外套、固定帽子、圍巾/脖圍、手套與防滑鞋，勿踩踏管制區泥灘。',
+            important: true,
+            foodIds: []
+          },
+          {
+            id: 'd1-8',
+            time: '約 15:28 - 15:47',
+            duration: '約20分鐘 + 取行李',
+            title: '搭 178/179 公車回清水取行李',
+            transport: '178/179 公車（往清水車站方向）',
+            locationQuery: '台鐵清水車站',
+            photoTip: '夕陽餘暉下的海線站牌與街景',
+            note: '回程推估約 15:28–15:32 經高美濕地站（非官方保證），請 15:20 前到站牌等（回程可能不同側）。在「清水」站下車步行回車站取行李，行李房取件請務必於 18:00 前完成。',
+            foodIds: []
+          },
+          {
+            id: 'd1-9',
+            time: '16:20 - 16:29',
+            duration: '9分鐘 + 步行入住',
+            title: '搭 130 次自強號回大甲・入住茂華',
+            transport: '台鐵 130 次自強號（首選，需對號票）｜備選 2544 次區間車 16:45–16:55',
+            locationQuery: '茂華商務旅館 大甲',
+            photoTip: '茂華商旅大廳打卡、夕陽下的海線鐵道',
+            note: '建議搭 130 次自強號（16:20–16:29，對號車需對號票）回大甲最從容；備選 2544 次區間車（16:45–16:55，刷悠遊卡）。茂華商務旅館 17:00 後辦理入住休息梳洗。',
+            foodIds: []
+          },
+          {
+            id: 'd1-10',
+            time: '18:00 - 20:00',
+            duration: '約2小時',
+            title: '蔣公路夜市晚餐',
+            transport: '旅館樓下步行即達',
+            locationQuery: '大甲蔣公路夜市',
+            photoTip: '熱鬧夜市燈火、香酥芋泥球與炭烤玉米',
+            note: '預報大甲晚上 ≥6 級風、體感僅 7–8°C，保暖層不要脫！推薦：五甲地香酥芋泥球、柯江發古早味肉羹（阿信推薦！營業時間未確認，晚間有撲空風險）、黑石頭炭烤玉米。',
+            foodIds: ['dj-6', 'dj-7', 'dj-8']
+          }
+        ]
+      },
+      day2: {
+        id: 'day2',
+        date: '2027/01/02 (六)',
+        shortTitle: 'Day 2',
+        theme: '大甲三古蹟 + 苑裡 + 提前慶生',
+        highlight: '三古蹟一次走完 + 苑裡垂坤與老街 + 老婆提前慶生晚餐',
+        color: '#F59E0B',
+        bgLight: '#FFFBEB',
+        items: [
+          {
+            id: 'd2-1',
+            time: '09:00 - 10:15',
+            duration: '1小時15分',
+            title: '大甲鎮瀾宮 + 地下媽祖文化館',
+            transport: '步行',
+            locationQuery: '大甲鎮瀾宮',
+            photoTip: '鎮瀾宮金黃屋頂剪黏、石雕龍柱、地下黃金媽祖與文化館',
+            note: '今日為預報最冷一天（全天體感 6–8°C，防風外套整天穿著！）。上午香客相對較少，適合全家慢慢參拜祈福與欣賞廟宇工藝。元旦連假人潮多，留意隨身物品。',
+            foodIds: []
+          },
+          {
+            id: 'd2-2',
+            time: '10:15 - 10:45',
+            duration: '約30分鐘',
+            title: '林氏貞孝坊',
+            transport: '鎮瀾宮步行一小段即達',
+            locationQuery: '大甲林氏貞孝坊',
+            photoTip: '百年清代古石牌坊與紅磚地廣場全家福',
+            note: '欣賞清代精緻石牌坊雕刻，認識林家守節的歷史故事，步調輕鬆好拍照。',
+            foodIds: []
+          },
+          {
+            id: 'd2-3',
+            time: '10:45 - 11:30',
+            duration: '約45分鐘',
+            title: '大甲文昌祠',
+            transport: '步行',
+            locationQuery: '大甲文昌祠',
+            photoTip: '紅磚古書院、燕尾屋脊與大紅燈籠、孩子祈福許願畫面',
+            note: '主祀文昌帝君，特別帶國小六年級的孩子在此祈求學業順利、考試加油！環境清幽雅致。',
+            foodIds: []
+          },
+          {
+            id: 'd2-4',
+            time: '11:30 - 12:30',
+            duration: '約1小時',
+            title: '嘉家樂肉丸午餐',
+            transport: '步行',
+            locationQuery: '嘉家樂肉丸 台中市大甲區蔣公路166號',
+            photoTip: '金黃酥脆的脆皮肉丸剖面與苦瓜肉湯',
+            note: '品嚐大甲在地人氣肉丸，假日容易排隊，建議 11:30 前抵達較從容。',
+            foodIds: ['dj-1']
+          },
+          {
+            id: 'd2-5',
+            time: '12:30 - 13:20',
+            duration: '約50分鐘',
+            title: '大甲特色美食下午茶 & 伴手禮',
+            transport: '步行逛街',
+            locationQuery: '大甲芋頭城 台中市大甲區育德路68號',
+            photoTip: '大甲芋頭城澎湃芋圓冰、粉蔥餅現煎畫面',
+            note: '一路吃一路逛：大甲芋香包、宜吉九層塔粉蔥餅、大甲芋頭城；可順路買裕珍馨（阿信推薦！）、阿聰師伴手禮。13:20 前往大甲車站。',
+            foodIds: ['dj-2', 'dj-3', 'dj-4', 'dj-12', 'dj-13']
+          },
+          {
+            id: 'd2-6',
+            time: '13:39 - 13:50',
+            duration: '11分鐘',
+            title: '大甲搭 2534 次區間車到苑裡',
+            transport: '台鐵區間車 2534 次（刷電子票證）',
+            locationQuery: '台鐵苑裡車站',
+            photoTip: '海線區間車進站畫面',
+            note: '2026/12/25 已以台鐵官網核對（2534 次 13:39 發車）。非對號區間車刷悠遊卡/一卡通進站，假日請提早 10 分鐘到月台候車。',
+            foodIds: []
+          },
+          {
+            id: 'd2-7',
+            time: '14:00 - 16:00',
+            duration: '約2小時',
+            title: '垂坤食品總店 & 苑裡天下路老街',
+            transport: '苑裡車站步行',
+            locationQuery: '垂坤食品總店 苗栗縣苑裡鎮大同路88號',
+            photoTip: '垂坤壯觀的肉乾零食牆、天下路復古紅磚藺草老街屋',
+            note: '苑裡白天預報 ≥6 級東北風、體感 6–7°C，務必防風保暖！採買肉乾、海苔鬆餅、肉鬆，接著散步天下路老街看藺草帽蓆文化（不去苑裡早市）。長輩累了可擇一輕鬆逛。',
+            foodIds: ['yl-1']
+          },
+          {
+            id: 'd2-8',
+            time: '16:17 - 16:28',
+            duration: '11分鐘',
+            title: '苑裡搭 2623 次區間車回大甲休息',
+            transport: '台鐵區間車 2623 次（備選 2535 次 16:43）',
+            locationQuery: '台鐵大甲車站',
+            photoTip: '滿手垂坤戰利品合影',
+            note: '2026/12/25 已以台鐵官網核對（16:28 抵大甲）。回茂華商旅放伴手禮、休息梳洗，準備晚上的慶生大餐！（17:11 的 2539 次太晚不建議）',
+            foodIds: []
+          },
+          {
+            id: 'd2-9',
+            time: '17:30',
+            duration: '溫馨晚餐時光',
+            title: '🎂 老婆提前慶生晚餐（餐廳待確認）',
+            transport: '大甲市區',
+            locationQuery: '大甲市區餐廳',
+            photoTip: '全家替老婆提前慶生吹蠟燭合照！',
+            note: '【待確認】老婆生日為 1/3，慶生餐廳目前仍在考慮中、尚未訂位。決定後請記得提前訂位，並確認是否可自帶生日蛋糕！',
+            important: true,
+            isPending: true,
+            foodIds: []
+          }
+        ]
+      },
+      day3: {
+        id: 'day3',
+        date: '2027/01/03 (日)',
+        shortTitle: 'Day 3',
+        theme: '睡到自然醒・輕鬆採買・滿載而歸（老婆生日🎂）',
+        highlight: '慢節奏收尾 + 老婆生日當天全家相聚 + 搭乘新自強3000返家',
+        color: '#22C55E',
+        bgLight: '#F0FDF4',
+        items: [
+          {
+            id: 'd3-1',
+            time: '09:00 - 11:00',
+            duration: '2小時',
+            title: '飯店悠閒休息・睡到自然醒',
+            transport: '茂華商務旅館內',
+            locationQuery: '茂華商務旅館 大甲',
+            photoTip: '元氣滿滿的早晨自拍',
+            note: '今天是老婆生日！不趕行程，全家睡到自然醒、看電視整理行李。若早起想吃阿信推薦的大甲城燒餅或順伯粉腸（早市型，約12:30/13:00收攤）也可趁上午去買！',
+            foodIds: []
+          },
+          {
+            id: 'd3-2',
+            time: '11:00 - 11:30',
+            duration: '約30分鐘',
+            title: '退房寄放行李 & 補買伴手禮',
+            transport: '步行',
+            locationQuery: '茂華商務旅館 大甲',
+            photoTip: '伴手禮戰利品大集合',
+            note: '11:00 前辦理退房，將行李寄放在旅館大廳，趁最後時間補買還沒買齊的大甲伴手禮。',
+            foodIds: []
+          },
+          {
+            id: 'd3-3',
+            time: '11:30 - 12:35',
+            duration: '1小時5分',
+            title: '午餐 & 大甲芋頭美食（二選一）',
+            transport: '步行',
+            locationQuery: '正兄弟當歸鴨 台中市大甲區蔣公路153之1號',
+            photoTip: '40年老店當歸鴨麵線 或 滿滿芋圓的大甲芋頭冰',
+            note: '品嚐大甲在地經典美味：「大甲芋頭城」或「正兄弟當歸鴨」二選一，吃飽喝足準備返程。',
+            foodIds: ['dj-4', 'dj-5']
+          },
+          {
+            id: 'd3-4',
+            time: '12:40 - 13:10',
+            duration: '約30分鐘',
+            title: '回茂華取行李 → 前往大甲車站',
+            transport: '步行約 11 分鐘（700公尺）',
+            locationQuery: '台鐵大甲車站',
+            photoTip: '大甲車站月台經典「大甲 Dajia」站牌紀念照',
+            note: '返回茂華商務旅館領取寄放行李與伴手禮，務必於 13:00 前離開旅館前往車站，不要壓線！',
+            foodIds: []
+          },
+          {
+            id: 'd3-5',
+            time: '13:16 - 15:28',
+            duration: '2小時12分',
+            title: '搭自強號 (3000) 120 次直達松山返家',
+            transport: '台鐵 EMU3000 自強號 120 次（已訂好）',
+            locationQuery: '台鐵松山車站',
+            photoTip: 'EMU3000 簡約質感車廂內全家幸福合影',
+            note: '第 6 節為騰雲座艙（不發售無座票）、第 9-11 節為自由座；持對號座車票請依票面座位搭乘。15:28 平安抵達松山車站，滿載而歸！',
+            important: true,
+            foodIds: []
+          }
+        ]
+      }
+    };
+
+    // 28 間完整美食清單（含「達之友阿信推薦」與「行程已安排」標註）
+    const FOOD_DATA = [
+      // 清水美食 (8間)
+      {
+        id: 'qs-1', area: '清水', name: '阿財米糕', address: '清水區西寧路105號',
+        recommend: '財伯米糕、乾麵、魯肉蛋、金針排骨湯', hours: '10:00-19:00（週一公休）',
+        price: '米糕 45元、乾麵 40元、湯約 40-45元', inItinerary: 'Day 1 午餐',
+        ashinPick: false, iconType: 'migao', note: '中興街口、斜對面全聯，假日可能排隊'
+      },
+      {
+        id: 'qs-2', area: '清水', name: '梧棲小鎮鹹蛋糕（清水店）', address: '清水區中山路297號',
+        recommend: '原味 / 養生 / 櫻花蝦鹹蛋糕', hours: '每日 08:30-20:30',
+        price: '原味/養生 200元/盒、櫻花蝦 250元', inItinerary: 'Day 1 伴手禮',
+        ashinPick: false, iconType: 'cake', note: '紫雲巖參拜後回中山路順路買'
+      },
+      {
+        id: 'qs-3', area: '清水', name: '喜利廉杏仁薄餅', address: '清水區中山路333號',
+        recommend: '杏仁薄餅、厚燒杏仁瓦片、爆漿芋泥捲', hours: '每日 09:00-21:30',
+        price: '薄餅單包約 75元、芋泥捲約 290-300元/條', inItinerary: 'Day 1 伴手禮',
+        ashinPick: false, iconType: 'cookie', note: '中山路必買老字號伴手禮'
+      },
+      {
+        id: 'qs-4', area: '清水', name: '王塔米糕', address: '清水區中興街30-1號',
+        recommend: '清水米糕始祖，蚵乾、小干貝海味米糕', hours: '待確認', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'migao', note: '阿財米糕附近備選名店'
+      },
+      {
+        id: 'qs-5', area: '清水', name: '正牌米糕莊', address: '清水區大街路75-1號',
+        recommend: '米糕、排骨酥湯、豬腳', hours: '待確認', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'migao', note: '清水米糕四大天王之一'
+      },
+      {
+        id: 'qs-6', area: '清水', name: '阿文肉圓', address: '清水區北寧街10號（紫雲巖附近）',
+        recommend: '肉圓（蘿蔔內餡，百年四代）', hours: '11:00-17:30（週一公休）', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'meatball', note: '紫雲巖參拜順路可嚐鮮'
+      },
+      {
+        id: 'qs-7', area: '清水', name: '老士官擀麵', address: '清水市區（詳細地址待確認）',
+        recommend: '手工擀麵（米其林指南入圍）', hours: '待確認', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'noodle', note: '地址、營業時間與價位待確認'
+      },
+      {
+        id: 'qs-8', area: '清水', name: '華得來', address: '清水市區、阿財附近（詳細地址待確認）',
+        recommend: '在地人氣手搖飲', hours: '待確認', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'drink', note: '地址、營業時間與價位待確認'
+      },
+
+      // 大甲美食 (13間)
+      {
+        id: 'dj-1', area: '大甲', name: '嘉家樂肉丸', address: '大甲區蔣公路166號',
+        recommend: '脆皮肉丸、Q肉丸、苦瓜肉湯', hours: '營業至 01:00（開店 10:00 或 10:30 待確認）',
+        price: '肉丸約 50-60元、湯約 35-45元', inItinerary: 'Day 2 午餐',
+        ashinPick: false, iconType: 'meatball', note: '假日容易排隊，建議 11:30 前到'
+      },
+      {
+        id: 'dj-2', area: '大甲', name: '大甲芋香包', address: '大甲區蔣公路121號',
+        recommend: '大奶香芋香包、蛋黃肉鬆、特濃起司、小奶香芋泥球',
+        hours: '週二至五 13:00-17:00、週六日 12:30-18:00（公休日待確認）',
+        price: '大奶香 35元、蛋黃肉鬆/起司 50元、芋泥球 60元/10顆', inItinerary: 'Day 2 下午茶',
+        ashinPick: false, iconType: 'taro', note: '濃郁芋泥控必吃點心'
+      },
+      {
+        id: 'dj-3', area: '大甲', name: '宜吉九層塔粉蔥餅', address: '大甲區順天路299號',
+        recommend: '九層塔粉蔥餅含蛋、雙蛋版', hours: '週一至五 12:30-18:30、週六日 11:30-18:30',
+        price: '含蛋 55元、雙蛋 70元', inItinerary: 'Day 2 下午茶',
+        ashinPick: false, iconType: 'pancake', note: '現煎酥香九層塔超迷人'
+      },
+      {
+        id: 'dj-4', area: '大甲', name: '大甲芋頭城', address: '大甲區育德路68號',
+        recommend: '芋圓綜合冰、芋圓綜合湯、芋泥西米露', hours: '週二至日 09:30-18:00、週一 10:00-18:00',
+        price: '綜合冰/湯約 65元', inItinerary: 'Day 2 下午茶 / Day 3 午餐二選一',
+        ashinPick: false, iconType: 'ice', note: '大甲必吃綿密蜜芋頭與Q彈芋圓'
+      },
+      {
+        id: 'dj-5', area: '大甲', name: '正兄弟當歸鴨', address: '大甲區蔣公路153之1號',
+        recommend: '當歸鴨肉麵線、豬腳麵線、限量鴨腿飯', hours: '11:00-01:00（公休日待確認）',
+        price: '約 100-200元/人', inItinerary: 'Day 3 午餐二選一',
+        ashinPick: false, iconType: 'duck', note: '40年老店，冬天來碗熱呼呼當歸湯超讚'
+      },
+      {
+        id: 'dj-6', area: '大甲', name: '五甲地香酥芋泥球', address: '大甲區蔣公路118號',
+        recommend: '原味 / 起司 / 蛋黃 / 紅豆芋泥球', hours: '每日 10:00-20:00（固定公休日待確認）',
+        price: '小顆 10元/顆、大顆 35元/顆', inItinerary: 'Day 1 夜市',
+        ashinPick: false, iconType: 'taro', note: '外酥內綿密的夜市人氣散步美食'
+      },
+      {
+        id: 'dj-7', area: '大甲', name: '柯江發古早味肉羹', address: '大甲區蔣公路181-2號',
+        recommend: '肉羹湯/麵、肉燥飯、炒麵、豬血湯',
+        hours: '待確認（05:00-14:00 與 05:00-22:00 兩說，14:00 前去最保險）',
+        price: '肉羹湯約 60元（2024年價）', inItinerary: 'Day 1 夜市',
+        ashinPick: true, iconType: 'soup', note: '⚠️ 晚間前往有撲空風險，可考慮改 Day 2 中午順路吃！'
+      },
+      {
+        id: 'dj-8', area: '大甲', name: '黑石頭碳烤玉米', address: '大甲區育德路46號',
+        recommend: '獨門醬汁碳烤玉米', hours: '週一至五 12:00-22:00、週六日 10:00-22:00',
+        price: '秤重約 70-90元/支', inItinerary: 'Day 1 夜市',
+        ashinPick: false, iconType: 'corn', note: '炭火香氣十足，蔣公路夜市必買'
+      },
+      {
+        id: 'dj-9', area: '大甲', name: '康家阿嬤粉腸', address: '大甲區蔣公路131號門口',
+        recommend: '粉腸淋蒜蓉醬、香腸', hours: '週一至五 11:30-23:00、週六日 11:00-23:00',
+        price: '粉腸小份 50元、大份 100元、香腸 20元/條', inItinerary: null,
+        ashinPick: true, iconType: 'sausage', note: '就在裕珍馨蔣公店門口，晚上逛夜市也能買到！'
+      },
+      {
+        id: 'dj-10', area: '大甲', name: '大甲燒餅（大甲城燒餅）', address: '大甲區順天路146號（第一市場）',
+        recommend: '水果燒餅、養生燒餅、甜燒餅',
+        hours: '平日 05:15-12:30、週六 05:00-13:00、週日 05:15-13:00（賣完提早收）',
+        price: '水果 50元、養生約 50元、甜燒餅 25元', inItinerary: null,
+        ashinPick: true, iconType: 'biscuit', note: '⏰ 上午限定！想吃可排 Day 2 逛古蹟前或 Day 3 上午'
+      },
+      {
+        id: 'dj-11', area: '大甲', name: '順伯粉腸', address: '大甲區順天路150號（第一市場）',
+        recommend: '粉腸、糯米腸附蒜蓉醬油', hours: '每日 06:00-13:00（售完提早打烊）',
+        price: '50元起/份（秤重）', inItinerary: null,
+        ashinPick: true, iconType: 'sausage', note: '⏰ 上午限定！就在大甲城燒餅隔壁，可一次攻略'
+      },
+      {
+        id: 'dj-12', area: '大甲', name: '裕珍馨奶油酥餅（蔣公店）', address: '大甲區蔣公路131號',
+        recommend: '奶油酥餅原味、奶油小酥餅綜合、迷你奶油酥餅、紫玉酥', hours: '每日 08:30-22:00',
+        price: '奶油酥餅 3入 160元/盒、小酥餅綜合 12入 520元', inItinerary: 'Day 2 可選購',
+        ashinPick: true, iconType: 'cookie', note: '大甲最經典伴手禮，阿信也大力推薦！'
+      },
+      {
+        id: 'dj-13', area: '大甲', name: '阿聰師芋頭酥', address: '鎮瀾門市鎮瀾街123號 / 本店文武路38號',
+        recommend: '芋頭酥（原味/麻糬/蛋黃/綜合）、小芋仔、流心芋頭酥',
+        hours: '08:30-21:00（本店開店時間來源不一，09:30後去較保險）',
+        price: '芋頭酥 9入約 540元起、小芋仔 6入約 450元', inItinerary: 'Day 2 可選購',
+        ashinPick: false, iconType: 'taro', note: '台灣芋頭酥創始名店，造型小芋仔超可愛'
+      },
+
+      // 苑裡美食 (7間)
+      {
+        id: 'yl-1', area: '苑裡', name: '垂坤食品總店', address: '苗栗縣苑裡鎮大同路88號',
+        recommend: '海苔鬆餅、洋芋球、沙茶豆干、海苔肉鬆、各類肉乾', hours: '每日 07:00-22:00（全年無休）',
+        price: '海苔鬆餅 50元/包、沙茶豆干 100元、海苔肉鬆 150元', inItinerary: 'Day 2 下午',
+        ashinPick: false, iconType: 'jerky', note: '苑裡車站步行即達，記得帶大環保購物袋！'
+      },
+      {
+        id: 'yl-2', area: '苑裡', name: '茂焱肉圓', address: '苗栗縣苑裡鎮為公路80號',
+        recommend: '肉圓（先蒸後炸）、魚丸羹、香腸', hours: '07:30-20:00',
+        price: '約 25元起', inItinerary: null,
+        ashinPick: false, iconType: 'meatball', note: '苑裡車站 / 垂坤附近銅板老店'
+      },
+      {
+        id: 'yl-3', area: '苑裡', name: '金光肉圓', address: '苗栗縣苑裡鎮大同路1之2號',
+        recommend: '肉圓（特色蒜苗吃法）、魚焿', hours: '08:00-21:00',
+        price: '均消約 50元', inItinerary: null,
+        ashinPick: false, iconType: 'meatball', note: '苑裡車站 / 垂坤附近老字號'
+      },
+      {
+        id: 'yl-4', area: '苑裡', name: '耕牛園秒殺炸雞', address: '苗栗縣苑裡鎮大同路90號',
+        recommend: '市場人氣秒殺炸雞', hours: '09:00-13:30（週一公休）',
+        price: '均消約 90元', inItinerary: null,
+        ashinPick: false, iconType: 'chicken', note: '⏰ 上午限定，Day 2 下午抵達可能已售完'
+      },
+      {
+        id: 'yl-5', area: '苑裡', name: '苑裡煎餃', address: '苗栗縣苑裡鎮信義路79號',
+        recommend: '酥脆大煎餃', hours: '06:00-12:30',
+        price: '均消約 65元', inItinerary: null,
+        ashinPick: false, iconType: 'dumpling', note: '⏰ 上午限定早午餐'
+      },
+      {
+        id: 'yl-6', area: '苑裡', name: '王記鑫鯊魚丸', address: '苗栗縣苑裡鎮和平路78號',
+        recommend: '手工鯊魚漿魚丸（現場可試吃）', hours: '07:00-18:00',
+        price: '待確認', inItinerary: null,
+        ashinPick: false, iconType: 'soup', note: '苑裡市場特色海味伴手禮'
+      },
+      {
+        id: 'yl-7', area: '苑裡', name: '阿達仔黃金水餃', address: '苑裡市場一帶（詳細地址待確認）',
+        recommend: '紅蘿蔔皮黃金水餃', hours: '待確認', price: '待確認',
+        inItinerary: null, ashinPick: false, iconType: 'dumpling', note: '地址、營業時間與價位待確認'
+      }
+    ];
+
+    // 海線三段詳細時刻表（已同步 V1226：Day 1 首選 130 次自強號、Day 2 2534/2623 次官網核對）
+    const TRAIN_SEGMENTS = {
+      qsToDj: {
+        title: 'Day 1 (1/1) 清水 → 大甲',
+        subtitle: '15:00 – 17:30（共 6 班）',
+        trains: [
+          { no: '2540', type: '區間', dep: '15:01', arr: '15:11', price: 'NT$24', note: '' },
+          { no: '2614', type: '區間', dep: '15:24', arr: '15:34', price: 'NT$24', note: '' },
+          { no: '2542', type: '區間', dep: '15:48', arr: '15:58', price: 'NT$24', note: '公車回清水後較趕' },
+          { no: '130', type: '自強', dep: '16:20', arr: '16:29', price: 'NT$38', note: '首選：對號車需對號票，取行李後最從容', recommended: true },
+          { no: '2544', type: '區間', dep: '16:45', arr: '16:55', price: 'NT$24', note: '備選：非對號刷電子票證' },
+          { no: '2548', type: '區間', dep: '17:30', arr: '17:40', price: 'NT$24', note: '' }
+        ]
+      },
+      djToYl: {
+        title: 'Day 2 (1/2) 大甲 → 苑裡',
+        subtitle: '12:00 – 16:00（共 9 班）',
+        trains: [
+          { no: '2608', type: '區間', dep: '12:22', arr: '12:33', price: 'NT$27', note: '' },
+          { no: '2532', type: '區間', dep: '12:46', arr: '12:57', price: 'NT$27', note: '' },
+          { no: '120', type: '自強3000', dep: '13:16', arr: '13:25', price: 'NT$42', note: '對號車' },
+          { no: '2534', type: '區間', dep: '13:39', arr: '13:50', price: 'NT$27', note: '12/25 官網核對・14:00 到垂坤', recommended: true },
+          { no: '2538', type: '區間', dep: '14:28', arr: '14:39', price: 'NT$27', note: '' },
+          { no: '180', type: '自強3000', dep: '14:42', arr: '14:51', price: 'NT$42', note: '對號車' },
+          { no: '2540', type: '區間', dep: '15:13', arr: '15:24', price: 'NT$27', note: '' },
+          { no: '2614', type: '區間', dep: '15:35', arr: '15:46', price: 'NT$27', note: '' },
+          { no: '2542', type: '區間', dep: '16:00', arr: '16:11', price: 'NT$27', note: '' }
+        ]
+      },
+      ylToDj: {
+        title: 'Day 2 (1/2) 苑裡 → 大甲',
+        subtitle: '16:00 – 18:00（共 5 班）',
+        trains: [
+          { no: '2623', type: '區間', dep: '16:17', arr: '16:28', price: 'NT$27', note: '12/25 官網核對・回旅館休息後慶生', recommended: true },
+          { no: '133', type: '自強3000', dep: '16:33', arr: '16:42', price: 'NT$42', note: '對號車' },
+          { no: '2535', type: '區間', dep: '16:43', arr: '16:55', price: 'NT$27', note: '老街多逛備選' },
+          { no: '2539', type: '區間', dep: '17:11', arr: '17:23', price: 'NT$27', note: '太晚，不建議', warn: true },
+          { no: '2541', type: '區間', dep: '17:26', arr: '17:37', price: 'NT$27', note: '太晚，不建議', warn: true }
+        ]
+      }
+    };
+
+    // Day 1 高美濕地 178/179 公車關鍵站牌地圖資料
+    const BUS_STOPS = [
+      {
+        id: 'donggong',
+        badge: '去程首選上車',
+        badgeColor: '#D97706',
+        name: '中山董公街口',
+        tip: '距阿財米糕約 186 公尺；請於 13:25 前到北上往台中海洋館側等 179 公車假日班次（約 13:34 到站，不要等 178）。',
+        mapQuery: '中山董公街口 公車站 台中市清水區',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x346913808bc36bdd:0xfaeb236039632f13'
+      },
+      {
+        id: 'qingshui-start',
+        badge: '去程起站備選',
+        badgeColor: '#0284C7',
+        name: '清水火車站(中正街)',
+        tip: '179 公車 13:30 起站發車；若長輩想保證有座位，可步行或搭計程車回此站上車。',
+        mapQuery: '清水火車站(中正街) 公車站 台中市清水區',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x346914863b22905b:0x9868703504f57964'
+      },
+      {
+        id: 'gaomei',
+        badge: '去程下車 / 回程上車',
+        badgeColor: '#E11D48',
+        name: '高美濕地（公車站）',
+        tip: '去程請在此站下車（勿在體驗館、遊客中心或 18 號風車下車）；回程 15:20 前到往清水車站方向站牌等車（推估 15:28–15:32 經站）。',
+        mapQuery: '高美濕地 公車站 台中市清水區',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x346913187bfd4191:0x477cb30f3b1df958'
+      },
+      {
+        id: 'qingshui-return',
+        badge: '回程下車',
+        badgeColor: '#15803D',
+        name: '清水（公車站）',
+        tip: '搭 178/179 回程於此站下車（約 15:47 抵達），下車後步行回清水火車站取行李（18:00 前），再轉搭 130 次自強號（或備選 2544 次）回大甲。',
+        mapQuery: '清水 公車站 台中市清水區中山路',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x3469147fbcb22ca7:0xbff7297dfa52daaa'
+      }
+    ];
+
+    // 20 項行李清單
+    const PACKING_ITEMS = [
+      { id: 'pk-1', text: '身分證 / 健保卡（隨身攜帶）', category: '證件票務' },
+      { id: 'pk-2', text: '火車票（113次、130次、120次）', category: '證件票務' },
+      { id: 'pk-3', text: '悠遊卡 / 一卡通（每人一張，確認餘額）', category: '證件票務' },
+      { id: 'pk-4', text: '現金與信用卡（補票、夜市小吃）', category: '證件票務' },
+      { id: 'pk-5', text: '手機與充電線', category: '3C 電子' },
+      { id: 'pk-6', text: '行動電源', category: '3C 電子' },
+      { id: 'pk-7', text: '相機（三天拍照用量大）', category: '3C 電子' },
+      { id: 'pk-8', text: '防風連帽保暖外套（≥6級東北風必備！）', category: '保暖衣物' },
+      { id: 'pk-9', text: '固定毛帽 / 圍巾 / 手套（長輩與辰辰加強保暖）', category: '保暖衣物' },
+      { id: 'pk-10', text: '洋蔥式保暖衣物（3天份）', category: '保暖衣物' },
+      { id: 'pk-11', text: '防滑好走的鞋', category: '保暖衣物' },
+      { id: 'pk-12', text: '備用襪子', category: '保暖衣物' },
+      { id: 'pk-13', text: '雨具（摺疊傘 / 輕便雨衣）', category: '生活必備' },
+      { id: 'pk-14', text: '長輩常用藥品（分裝隨身帶，勿全放行李箱）', category: '生活必備' },
+      { id: 'pk-15', text: '個人盥洗用品（旅館不主動提供一次性備品，帶牙刷）', category: '生活必備' },
+      { id: 'pk-16', text: '防曬用品', category: '生活必備' },
+      { id: 'pk-17', text: '環保購物袋（裝清水、苑裡、大甲伴手禮）', category: '採買好物' },
+      { id: 'pk-18', text: '小行李袋（分裝伴手禮）', category: '採買好物' },
+      { id: 'pk-19', text: '衛生紙 / 濕紙巾', category: '生活必備' },
+      { id: 'pk-20', text: '水壺', category: '生活必備' }
+    ];
+
+    // 行前最後確認（已移除地址不一致字樣，保留 V1226 重點事項）
+    const PRE_TRIP_CHECKS = [
+      { id: 'pre-1', text: '113 次上車補票至清水、購買 Day 1 130 次對號票並確認回程 120 次車票' },
+      { id: 'pre-2', text: '決定並預訂 Day 2（1/2）17:30 老婆提前慶生晚餐餐廳，確認能否自帶蛋糕' },
+      { id: 'pre-3', text: '確認清水車站行李房 1/1 是否營業（官方 08:00–18:00，取行李務必於 18:00 前）' },
+      { id: 'pre-4', text: '確認 179 公車即時動態（13:30 清水車站發車、約 13:34 經中山董公街口；不要等 178！）與高美濕地木棧道 08:00–16:13' },
+      { id: 'pre-5', text: '持續每晚追蹤 1/1–1/3 氣象署鄉鎮預報（1/2 目前體感最低 6–8°C，1/3 預報待確認）' }
+    ];
+
+    // 三地即時天氣查詢座標
+    const WEATHER_LOCATIONS = [
+      {
+        id: 'dajia', name: '台中・大甲', subtitle: '鎮瀾宮、古蹟、夜市、茂華商旅',
+        lat: 24.3489, lon: 120.6224, color: '#A855F7', bg: '#FAF5FF',
+        tip: 'Day 1 夜市體感 7–8°C、Day 2 全天體感 6–8°C，防風保暖外套勿脫！'
+      },
+      {
+        id: 'qingshui', name: '台中・清水（高美濕地）', subtitle: '阿財米糕、紫雲巖、高美木棧道',
+        lat: 24.3119, lon: 120.5495, color: '#0EA5E9', bg: '#F0F9FF',
+        tip: 'Day 1 預報 ≥6 級東北風、體感最低 9°C！必備防風連帽外套、固定帽與圍巾手套。'
+      },
+      {
+        id: 'yuanli', name: '苗栗・苑裡', subtitle: '垂坤食品總店、天下路老街',
+        lat: 24.4411, lon: 120.654, color: '#F97316', bg: '#FFF7ED',
+        tip: 'Day 2 白天 ≥6 級東北風、體感 6–7°C，散步時務必做好防風保暖。'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 全域狀態管理（含 localStorage 本機備援）
+    // =========================================================================
+    const LOCAL_KEY = 'dajia_family_trip_2027_v1';
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.warn('無法讀取本機紀錄:', err);
+        return {};
+      }
+    }
+
+    const savedLocal = loadLocalState();
+
+    const state = {
+      activeTab: 'home',
+      activeDay: 'day1',
+      selectedMapQuery: '台鐵清水車站',
+      selectedMapTitle: '松山搭 113 次自強號直達清水',
+      foodFilter: 'ALL',
+      highlightedFoodId: null,
+      trainSegmentTab: 'qsToDj',
+      selectedBusStopId: 'donggong',
+      heroIndex: 0,
+      heroPaused: false,
+      heroTimer: null,
+      weatherData: {},
+      weatherLoading: false,
+      weatherError: null,
+      user: null,
+      cloudStatus: 'connecting', // 'connecting' | 'synced' | 'offline'
+      checkedItems: savedLocal.checkedItems || {},
+      stampedFoods: savedLocal.stampedFoods || {},
+      familyMemo:
+        typeof savedLocal.familyMemo === 'string'
+          ? savedLocal.familyMemo
+          : '🎂 Day 2 (1/2) 17:30 老婆提前慶生餐廳候選筆記：\n（大家可以把想吃的餐廳寫在這裡，會自動儲存喔！）',
+      extraExpenses: Array.isArray(savedLocal.extraExpenses) ? savedLocal.extraExpenses : []
+    };
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem(
+          LOCAL_KEY,
+          JSON.stringify({
+            checkedItems: state.checkedItems,
+            stampedFoods: state.stampedFoods,
+            familyMemo: state.familyMemo,
+            extraExpenses: state.extraExpenses
+          })
+        );
+      } catch (err) {
+        console.warn('無法寫入本機紀錄:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. 工具函式與日系手繪風可愛 SVG 美食插圖
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getWeatherInfo(code) {
+      if (code === 0) return { label: '晴朗無雲', emoji: '☀️' };
+      if ([1, 2].includes(code)) return { label: '晴時多雲', emoji: '🌤️' };
+      if (code === 3) return { label: '多雲時陰', emoji: '☁️' };
+      if ([45, 48].includes(code)) return { label: '有霧', emoji: '🌫️' };
+      if ([51, 53, 55, 61, 63, 65].includes(code)) return { label: '有雨', emoji: '🌧️' };
+      if ([80, 81, 82].includes(code)) return { label: '短暫陣雨', emoji: '🌦️' };
+      if ([95, 96, 99].includes(code)) return { label: '雷陣雨', emoji: '⛈️' };
+      return { label: '多雲', emoji: '⛅' };
+    }
+
+    function getFoodSvg(type) {
+      const cls = 'w-14 h-14 shrink-0';
+      switch (type) {
+        case 'migao':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FFF1E6"/><path d="M14 38 C14 50, 50 50, 50 38 Z" fill="#38BDF8" stroke="#3D312A" stroke-width="2.5"/><path d="M20 38 L23 22 L41 22 L44 38 Z" fill="#FDE68A" stroke="#3D312A" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24 C22 18, 42 18, 42 24 Z" fill="#B45309" stroke="#3D312A" stroke-width="2"/><path d="M30 19 Q32 12 36 16 Q32 18 30 19" fill="#22C55E" stroke="#3D312A" stroke-width="1.5"/></svg>`;
+        case 'taro':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#F3E8FF"/><circle cx="25" cy="37" r="11" fill="#C084FC" stroke="#3D312A" stroke-width="2.5"/><circle cx="39" cy="37" r="11" fill="#A855F7" stroke="#3D312A" stroke-width="2.5"/><circle cx="32" cy="25" r="11" fill="#D8B4FE" stroke="#3D312A" stroke-width="2.5"/><circle cx="29" cy="22" r="2" fill="#FFF"/></svg>`;
+        case 'ice':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#E0F2FE"/><path d="M14 36 C14 50, 50 50, 50 36 Z" fill="#FB7185" stroke="#3D312A" stroke-width="2.5"/><path d="M18 36 Q32 10 46 36 Z" fill="#FFFFFF" stroke="#3D312A" stroke-width="2.5"/><circle cx="26" cy="31" r="4" fill="#C084FC" stroke="#3D312A" stroke-width="1.5"/><circle cx="35" cy="29" r="4" fill="#FBBF24" stroke="#3D312A" stroke-width="1.5"/><circle cx="31" cy="22" r="4" fill="#991B1B" stroke="#3D312A" stroke-width="1.5"/></svg>`;
+        case 'meatball':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FEF3C7"/><ellipse cx="32" cy="40" rx="20" ry="8" fill="#FDE68A" stroke="#3D312A" stroke-width="2.5"/><ellipse cx="32" cy="33" rx="14" ry="10" fill="#F59E0B" stroke="#3D312A" stroke-width="2.5"/><path d="M24 30 Q32 36 40 30" fill="none" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="25" r="2.5" fill="#22C55E"/></svg>`;
+        case 'cake':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FEF9C3"/><rect x="16" y="24" width="32" height="22" rx="4" fill="#FDE047" stroke="#3D312A" stroke-width="2.5"/><rect x="16" y="33" width="32" height="5" fill="#D97706" stroke="#3D312A" stroke-width="1.5"/><path d="M22 24 L25 18 L39 18 L42 24" fill="#FBBF24" stroke="#3D312A" stroke-width="2"/></svg>`;
+        case 'cookie':
+        case 'biscuit':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FFEDD5"/><circle cx="32" cy="32" r="16" fill="#FDBA74" stroke="#3D312A" stroke-width="2.5"/><circle cx="26" cy="27" r="2" fill="#9A3412"/><circle cx="36" cy="25" r="2" fill="#9A3412"/><circle cx="38" cy="35" r="2" fill="#9A3412"/><circle cx="27" cy="37" r="2" fill="#9A3412"/><circle cx="32" cy="32" r="2" fill="#9A3412"/></svg>`;
+        case 'corn':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FEF3C7"/><line x1="20" y1="48" x2="28" y2="40" stroke="#92400E" stroke-width="4" stroke-linecap="round"/><ellipse cx="35" cy="29" rx="10" ry="16" transform="rotate(42 35 29)" fill="#F59E0B" stroke="#3D312A" stroke-width="2.5"/><path d="M30 24 L40 34 M34 20 L44 30 M26 28 L36 38" stroke="#78350F" stroke-width="1.5"/></svg>`;
+        case 'sausage':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FFE4E6"/><path d="M18 36 C18 22, 46 22, 46 36 C46 42, 38 42, 38 36 C38 30, 26 30, 26 36 C26 42, 18 42, 18 36 Z" fill="#FB7185" stroke="#3D312A" stroke-width="2.5"/><circle cx="28" cy="27" r="2" fill="#FFF"/><circle cx="36" cy="27" r="2" fill="#FFF"/></svg>`;
+        case 'jerky':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FEE2E2"/><rect x="18" y="16" width="28" height="34" rx="4" fill="#EF4444" stroke="#3D312A" stroke-width="2.5"/><rect x="23" y="24" width="18" height="16" rx="2" fill="#FEF08A" stroke="#3D312A" stroke-width="2"/><text x="32" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#991B1B">坤</text></svg>`;
+        case 'duck':
+        case 'soup':
+        case 'noodle':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FFEDD5"/><path d="M14 34 C14 50, 50 50, 50 34 Z" fill="#F97316" stroke="#3D312A" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="18" ry="5" fill="#FDE68A" stroke="#3D312A" stroke-width="2"/><path d="M24 24 Q26 18 24 14 M32 23 Q34 17 32 13 M40 24 Q42 18 40 14" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/></svg>`;
+        case 'drink':
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#DCFCE7"/><line x1="36" y1="12" x2="32" y2="24" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/><path d="M22 24 L25 48 L39 48 L42 24 Z" fill="#86EFAC" stroke="#3D312A" stroke-width="2.5" stroke-linejoin="round"/><line x1="20" y1="24" x2="44" y2="24" stroke="#3D312A" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        default:
+          return `<svg viewBox="0 0 64 64" class="${cls}"><circle cx="32" cy="32" r="30" fill="#FEF9C3"/><ellipse cx="32" cy="36" rx="18" ry="11" fill="#FBBF24" stroke="#3D312A" stroke-width="2.5"/><path d="M20 34 Q32 24 44 34" fill="none" stroke="#B45309" stroke-width="2"/><circle cx="28" cy="35" r="2" fill="#22C55E"/><circle cx="36" cy="36" r="2" fill="#22C55E"/></svg>`;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      if (!container || !box || !text) return;
+      text.textContent = msg;
+      container.classList.remove('hidden');
+      box.classList.remove('toast-anim');
+      void box.offsetWidth;
+      box.classList.add('toast-anim');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('hidden');
+      }, 2550);
+    }
+
+    // =========================================================================
+    // 4. 雲端同步（動態載入 Firebase；純單機或未設定時自動降級本機儲存）
+    // =========================================================================
+    let auth = null;
+    let db = null;
+    let firebaseFns = null;
+    const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'dajia-family-trip-2027';
+
+    function updateCloudBadge() {
+      const badge = document.getElementById('cloud-badge');
+      const label = document.getElementById('cloud-status-text');
+      if (!badge || !label) return;
+      badge.className = 'px-3 py-1.5 rounded-full border-2 border-[#3D312A] text-xs font-bold flex items-center gap-1.5 shrink-0 ';
+      if (state.cloudStatus === 'synced') {
+        badge.className += 'bg-[#DCFCE7] text-[#166534]';
+        label.textContent = '雲端同步中';
+      } else if (state.cloudStatus === 'connecting') {
+        badge.className += 'bg-[#FEF9C3] text-[#854D0E]';
+        label.textContent = '連線中...';
+      } else {
+        badge.className += 'bg-[#F3F4F6] text-[#4B5563]';
+        label.textContent = '本機儲存模式';
+      }
+    }
+
+    function subscribeCloudData() {
+      if (!state.user || !db || !firebaseFns) return;
+      const { doc, onSnapshot, collection } = firebaseFns;
+
+      const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tripState', 'shared');
+      onSnapshot(
+        sharedDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data.checkedItems) state.checkedItems = data.checkedItems;
+            if (data.stampedFoods) state.stampedFoods = data.stampedFoods;
+            if (typeof data.familyMemo === 'string') state.familyMemo = data.familyMemo;
+            persistLocalState();
+            if (['home', 'food', 'packing'].includes(state.activeTab)) {
+              renderCurrentTab();
+            }
+          }
+          state.cloudStatus = 'synced';
+          updateCloudBadge();
+        },
+        (err) => {
+          console.error('讀取雲端共用資料失敗:', err);
+          state.cloudStatus = 'offline';
+          updateCloudBadge();
+        }
+      );
+
+      const expColRef = collection(db, 'artifacts', appId, 'public', 'data', 'extraExpenses');
+      onSnapshot(
+        expColRef,
+        (snapshot) => {
+          state.extraExpenses = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          persistLocalState();
+          if (state.activeTab === 'budget') {
+            renderCurrentTab();
+          }
+        },
+        (err) => {
+          console.error('讀取雲端記帳失敗:', err);
+        }
+      );
+    }
+
+    async function initFirebase() {
+      if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
+        state.cloudStatus = 'offline';
+        updateCloudBadge();
+        return;
+      }
+      try {
+        const [
+          { initializeApp },
+          { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged },
+          { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc }
+        ] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        firebaseFns = { doc, setDoc, onSnapshot, collection, addDoc, deleteDoc };
+        const firebaseConfig = JSON.parse(window.__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (currentUser) => {
+          state.user = currentUser;
+          if (currentUser) {
+            state.cloudStatus = 'synced';
+            updateCloudBadge();
+            subscribeCloudData();
+          }
+        });
+
+        if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.warn('未啟用雲端設定，將使用本機儲存模式:', err);
+        state.cloudStatus = 'offline';
+        updateCloudBadge();
+      }
+    }
+
+    async function saveSharedState(updates) {
+      if (updates.checkedItems) state.checkedItems = updates.checkedItems;
+      if (updates.stampedFoods) state.stampedFoods = updates.stampedFoods;
+      if (updates.familyMemo !== undefined) state.familyMemo = updates.familyMemo;
+      persistLocalState();
+
+      if (!state.user || !db || !firebaseFns) return;
+      try {
+        const { doc, setDoc } = firebaseFns;
+        const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tripState', 'shared');
+        await setDoc(
+          sharedDocRef,
+          {
+            checkedItems: state.checkedItems,
+            stampedFoods: state.stampedFoods,
+            familyMemo: state.familyMemo,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error('雲端儲存失敗:', err);
+        showToast('雲端同步異常，已暫存於本機');
+      }
+    }
+
+    // =========================================================================
+    // 5. 即時天氣串接（Open-Meteo 免費公開 API）
+    // =========================================================================
+    async function fetchWeather() {
+      state.weatherLoading = true;
+      state.weatherError = null;
+      if (state.activeTab === 'weather') renderCurrentTab();
+
+      try {
+        const results = {};
+        await Promise.all(
+          WEATHER_LOCATIONS.map(async (loc) => {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=5`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('無法取得氣象資料');
+            results[loc.id] = await res.json();
+          })
+        );
+        state.weatherData = results;
+      } catch (err) {
+        console.error('即時天氣抓取失敗:', err);
+        state.weatherError = '即時天氣暫時無法連線，下方仍保留 2026/12/26 中央氣象署官方追蹤預報！';
+      } finally {
+        state.weatherLoading = false;
+        if (state.activeTab === 'weather') renderCurrentTab();
+      }
+    }
+
+    // =========================================================================
+    // 6. 首頁行程照片輪播控制
+    // =========================================================================
+    function stopHeroAutoplay() {
+      if (state.heroTimer) {
+        clearInterval(state.heroTimer);
+        state.heroTimer = null;
+      }
+    }
+
+    function startHeroAutoplay() {
+      stopHeroAutoplay();
+      state.heroTimer = setInterval(() => {
+        if (state.activeTab === 'home' && !state.heroPaused) {
+          state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+          updateHeroSlideDom();
+        }
+      }, 4500);
+    }
+
+    function updateHeroSlideDom() {
+      const slide = HERO_SLIDES[state.heroIndex];
+      const imgEl = document.getElementById('hero-slide-img');
+      const badgeEl = document.getElementById('hero-slide-badge');
+      const titleEl = document.getElementById('hero-slide-title');
+      const subEl = document.getElementById('hero-slide-sub');
+      const linkEl = document.getElementById('hero-slide-link');
+      const dotsEl = document.getElementById('hero-slide-dots');
+      if (!imgEl || !slide) return;
+
+      imgEl.classList.remove('carousel-fade');
+      void imgEl.offsetWidth;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = slide.fallback;
+      };
+      imgEl.src = slide.img;
+      imgEl.alt = slide.title;
+      imgEl.classList.add('carousel-fade');
+
+      if (badgeEl) badgeEl.textContent = slide.badge;
+      if (titleEl) titleEl.textContent = slide.title;
+      if (subEl) subEl.textContent = slide.subtitle;
+      if (linkEl) linkEl.setAttribute('onclick', `goDayFromHome('${slide.dayKey}')`);
+      if (dotsEl) {
+        dotsEl.innerHTML = HERO_SLIDES.map((_, i) => `
+          <button onclick="setHeroSlide(${i})" aria-label="切換至第 ${i + 1} 張照片" class="h-2.5 rounded-full border border-[#3D312A] transition-all cursor-pointer ${
+            i === state.heroIndex ? 'w-7 bg-[#FDE047]' : 'w-2.5 bg-white/80 hover:bg-white'
+          }"></button>
+        `).join('');
+      }
+    }
+
+    function bindHeroTouchSwipe() {
+      const box = document.getElementById('hero-carousel-box');
+      if (!box) return;
+      let startX = 0;
+      box.addEventListener(
+        'touchstart',
+        (e) => {
+          startX = e.changedTouches[0].clientX;
+          state.heroPaused = true;
+        },
+        { passive: true }
+      );
+      box.addEventListener(
+        'touchend',
+        (e) => {
+          const diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 45) {
+            if (diff < 0) window.nextHeroSlide();
+            else window.prevHeroSlide();
+          }
+          state.heroPaused = false;
+        },
+        { passive: true }
+      );
+    }
+
+    // =========================================================================
+    // 7. 導覽列渲染函式
+    // =========================================================================
+    function renderNavs() {
+      const desktopNav = document.getElementById('desktop-nav');
+      if (desktopNav) {
+        desktopNav.innerHTML = NAV_TABS.map((tab) => {
+          const isActive = state.activeTab === tab.id;
+          return `
+            <button onclick="switchTab('${tab.id}')" class="px-4 py-2 rounded-2xl border-2 border-[#3D312A] font-bold text-sm flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+              isActive
+                ? 'bg-[#3D312A] text-white shadow-[2px_2px_0px_#FF6B8B] -translate-y-0.5'
+                : 'bg-white text-[#3D312A] hover:bg-[#FFF5E4]'
+            }">
+              <i data-lucide="${tab.icon}" class="w-4 h-4" style="color:${isActive ? '#FDE047' : tab.color}"></i>
+              ${tab.label}
             </button>
+          `;
+        }).join('');
+      }
+
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileNav) {
+        const row1 = NAV_TABS.slice(0, 4);
+        const row2 = NAV_TABS.slice(4, 8);
+        const renderRow = (list) =>
+          list
+            .map((tab) => {
+              const isActive = state.activeTab === tab.id;
+              return `
+                <button onclick="switchTab('${tab.id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-black transition cursor-pointer ${
+                  isActive ? 'bg-[#3D312A] text-[#FDE047]' : 'text-[#57493E]'
+                }">
+                  <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                  ${tab.label}
+                </button>
+              `;
+            })
+            .join('');
+
+        mobileNav.innerHTML = `
+          <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">${renderRow(row1)}</div>
+          <div class="grid grid-cols-4 gap-1 max-w-md mx-auto mt-1">${renderRow(row2)}</div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. 各分頁畫面渲染函式
+    // =========================================================================
+    function getPackingProgress() {
+      const done = PACKING_ITEMS.filter((i) => state.checkedItems[i.id]).length;
+      return { done, total: PACKING_ITEMS.length, percent: Math.round((done / PACKING_ITEMS.length) * 100) };
+    }
+
+    // 1. 首頁
+    function renderHome() {
+      const slide = HERO_SLIDES[state.heroIndex];
+      const prog = getPackingProgress();
+      const menuCards = [
+        { id: 'trains', title: '車班時刻', desc: '113/130/120次、海線區間與公車', icon: 'train-front', bg: '#E0F2FE', accent: '#0284C7' },
+        { id: 'hotel', title: '住宿資訊', desc: '茂華商旅、17:00入住與地圖', icon: 'bed-double', bg: '#F3E8FF', accent: '#9333EA' },
+        { id: 'itinerary', title: '三日行程', desc: '時間軸、拍照重點與地圖', icon: 'map-pin', bg: '#FEF3C7', accent: '#D97706' },
+        { id: 'weather', title: '即時天氣', desc: '12/26氣象署追蹤 + 即時預報', icon: 'cloud-sun', bg: '#E0F2FE', accent: '#0369A1' },
+        { id: 'food', title: '28間美食', desc: '阿信推薦🔥 & 行程必吃★', icon: 'utensils', bg: '#FFE4E6', accent: '#E11D48' },
+        { id: 'budget', title: '費用分攤', desc: '車票住宿總表 + 雲端記帳', icon: 'wallet', bg: '#DCFCE7', accent: '#15803D' },
+        { id: 'packing', title: '行李清單', desc: `已打包 ${prog.done}/${prog.total} 項（同步儲存）`, icon: 'check-square', bg: '#FFEDD5', accent: '#C2410C' }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <!-- 手繪封面卡片 + 行程景點輪播牆 -->
+          <section class="relative bg-white rounded-3xl border-2 border-[#3D312A] shadow-[6px_6px_0px_#FF6B8B] p-5 sm:p-8 overflow-hidden">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-7 bg-[#FDE047]/85 border border-[#3D312A]/30 -rotate-2 rounded-sm"></div>
+
+            <div class="text-center space-y-3 pt-2">
+              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#FFF0F3] border-2 border-[#FF6B8B] text-[#E11D48] text-xs sm:text-sm font-black">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                台中大甲 3 天 2 夜輕旅行・1/3 老婆生日快樂 🎂
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-[#3D312A]">
+                大甲・苑裡・清水
+                <span class="block text-[#FF6B8B] mt-1">家族鐵道旅行手冊</span>
+              </h2>
+              <p class="text-sm sm:text-base font-bold text-[#6B5B4E]">
+                松山車站出發，全程搭火車，三代同堂慢慢走 🚃✨
+              </p>
+
+              <!-- 行程實景照片輪播 Banner -->
+              <div id="hero-carousel-box"
+                   onmouseenter="setHeroPaused(true)"
+                   onmouseleave="setHeroPaused(false)"
+                   class="relative my-3 rounded-2xl overflow-hidden border-2 border-[#3D312A] shadow-[4px_4px_0px_#3D312A] text-left">
+                <div class="relative aspect-[16/9] sm:aspect-[21/9] bg-[#3D312A]">
+                  <img id="hero-slide-img"
+                       src="${slide.img}"
+                       referrerpolicy="no-referrer"
+                       onerror="this.onerror=null;this.src='${slide.fallback}'"
+                       alt="${escapeHtml(slide.title)}"
+                       class="w-full h-full object-cover carousel-fade" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+
+                  <span id="hero-slide-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#FDE047] text-[#3D312A] border-2 border-[#3D312A] text-xs font-black shadow-[2px_2px_0px_#3D312A]">
+                    ${escapeHtml(slide.badge)}
+                  </span>
+
+                  <button onclick="prevHeroSlide()" aria-label="上一張照片" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border-2 border-[#3D312A] flex items-center justify-center text-[#3D312A] shadow-md cursor-pointer transition active:scale-95">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                  </button>
+                  <button onclick="nextHeroSlide()" aria-label="下一張照片" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border-2 border-[#3D312A] flex items-center justify-center text-[#3D312A] shadow-md cursor-pointer transition active:scale-95">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                  </button>
+
+                  <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-5 sm:right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div class="text-white drop-shadow">
+                      <div id="hero-slide-title" class="font-black text-lg sm:text-2xl leading-tight">${escapeHtml(slide.title)}</div>
+                      <div id="hero-slide-sub" class="text-xs sm:text-sm font-medium text-white/90 mt-0.5">${escapeHtml(slide.subtitle)}</div>
+                    </div>
+                    <button id="hero-slide-link" onclick="goDayFromHome('${slide.dayKey}')" class="self-start sm:self-end px-3 py-1.5 rounded-xl bg-[#FF6B8B] hover:brightness-105 text-white border-2 border-[#3D312A] text-xs font-black shrink-0 cursor-pointer shadow-[2px_2px_0px_#3D312A]">
+                      查看當日行程 →
+                    </button>
+                  </div>
+                </div>
+
+                <div id="hero-slide-dots" class="bg-[#FFFDF6] border-t-2 border-[#3D312A] py-2 px-3 flex items-center justify-center gap-1.5">
+                  ${HERO_SLIDES.map((_, i) => `
+                    <button onclick="setHeroSlide(${i})" aria-label="切換至第 ${i + 1} 張照片" class="h-2.5 rounded-full border border-[#3D312A] transition-all cursor-pointer ${
+                      i === state.heroIndex ? 'w-7 bg-[#FDE047]' : 'w-2.5 bg-white/80 hover:bg-white'
+                    }"></button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 基本旅遊資訊四格膠囊 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left pt-2">
+                <div class="p-3.5 rounded-2xl bg-[#FFF0F3] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#E11D48] flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> 旅遊日期</div>
+                  <div class="font-black text-sm mt-1">2027/01/01 (五) – 01/03 (日)</div>
+                  <div class="text-xs text-[#6B5B4E] mt-0.5">三天兩夜（元旦連假）</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#F0F9FF] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#0284C7] flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 旅遊地點</div>
+                  <div class="font-black text-sm mt-1">台中清水・大甲・苗栗苑裡</div>
+                  <div class="text-xs text-[#6B5B4E] mt-0.5">三代同堂不開車慢慢玩</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#FAF5FF] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#9333EA] flex items-center gap-1"><i data-lucide="bed-double" class="w-3.5 h-3.5"></i> 住宿資訊</div>
+                  <div class="font-black text-sm mt-1">茂華商務旅館（2晚）</div>
+                  <div class="text-xs text-[#6B5B4E] mt-0.5">已訂好｜17:00 後入住</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#FEF9C3] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#B45309] flex items-center gap-1"><i data-lucide="train-front" class="w-3.5 h-3.5"></i> 交通主軸</div>
+                  <div class="font-black text-sm mt-1">自強號 113 / 130 / 120 次</div>
+                  <div class="text-xs text-[#6B5B4E] mt-0.5">+ 海線區間車 + 178/179公車</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 可點選的可愛手冊目錄 -->
+          <section>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-3 py-1 rounded-xl bg-[#FDE047] border-2 border-[#3D312A] font-black text-sm">
+                📖 手冊目錄（點選快速前往）
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+              ${menuCards.map((card) => `
+                <button onclick="switchTab('${card.id}')" class="text-left p-4 rounded-2xl border-2 border-[#3D312A] shadow-[4px_4px_0px_#3D312A] hover:-translate-y-1 transition-all flex flex-col justify-between gap-2 cursor-pointer" style="background-color:${card.bg}">
+                  <div class="flex items-center justify-between w-full">
+                    <div class="w-10 h-10 rounded-xl bg-white border-2 border-[#3D312A] flex items-center justify-center">
+                      <i data-lucide="${card.icon}" class="w-5 h-5" style="color:${card.accent}"></i>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#3D312A]"></i>
+                  </div>
+                  <div>
+                    <div class="font-black text-base text-[#3D312A]">${card.title}</div>
+                    <div class="text-xs font-medium text-[#57493E] mt-0.5 leading-snug">${card.desc}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 三天兩夜速覽卡片 -->
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] shadow-[4px_4px_0px_#38BDF8] p-5">
+            <h3 class="font-black text-lg mb-3 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-5 h-5 text-[#0284C7]"></i> 三日行程快速總覽（2026/12/26 最新核對版）
+            </h3>
+            <div class="space-y-3">
+              ${Object.values(ITINERARY_DATA).map((d) => `
+                <div onclick="goDayFromHome('${d.id}')" class="cursor-pointer p-3.5 rounded-2xl border-2 border-[#3D312A] hover:brightness-95 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background-color:${d.bgLight}">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black text-white mr-2" style="background-color:${d.color}">
+                      ${d.shortTitle}｜${d.date}
+                    </span>
+                    <span class="font-black text-sm sm:text-base">${d.theme}</span>
+                    <p class="text-xs text-[#6B5B4E] mt-1 font-medium">✨ 亮點：${d.highlight}</p>
+                  </div>
+                  <span class="text-xs font-black underline shrink-0">查看時間軸 →</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 出發前重點提醒 & 緊急聯絡 -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#FFFBEB] rounded-3xl border-2 border-[#3D312A] p-5">
+              <h3 class="font-black text-base text-[#B45309] flex items-center gap-2 mb-2.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i> 出發前重點提醒（待確認事項）
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm font-medium text-[#4B3F35] list-disc pl-5">
+                <li><strong>12/26 天氣第 2 次追蹤：</strong>1/1 風力上修至 ≥6 級東北風（高美體感最低 9°C）；1/2 最冷、全天體感 6–8°C（苑裡 ≥6 級風），務必備齊防風連帽外套、固定帽子、圍巾與手套！1/3 預報【待確認】。</li>
+                <li><strong>113次上車補票：</strong>原票到大甲，續搭至清水（10:56 抵）請主動找列車長補票（大甲後座位不保證）。</li>
+                <li><strong>Day 2 慶生餐廳【待確認】：</strong>1/2 17:30 替老婆提前慶生，餐廳尚未訂位。</li>
+                <li><strong>1/1 高美濕地木棧道開放 08:00-16:13：</strong>務必搭 13:30 發車（約 13:34 經中山董公街口）之 179 路假日班次，不要等 178！</li>
+                <li><strong>Day 1 清水→大甲：</strong>建議搭 130 次自強號（16:20-16:29，需對號票），備選 2544 次區間車（16:45-16:55）。</li>
+              </ul>
+            </div>
+
+            <div class="bg-[#F0F9FF] rounded-3xl border-2 border-[#3D312A] p-5">
+              <h3 class="font-black text-base text-[#0369A1] flex items-center gap-2 mb-2.5">
+                <i data-lucide="umbrella" class="w-5 h-5"></i> 雨天備案 & 緊急聯絡
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm font-medium text-[#4B3F35] list-disc pl-5">
+                <li><strong>雨天應變：</strong>鎮瀾宮、文昌祠、垂坤皆為室內不受影響；若高美濕地強風雨關閉，可提早回清水逛市區後搭車回大甲。</li>
+                <li><strong>緊急電話：</strong>警察 110｜消防救護 119</li>
+                <li><strong>茂華商務旅館：</strong><a href="tel:0426873377" class="underline font-bold text-[#0284C7]">04-2687-3377</a></li>
+                <li><strong>清水站行李房：</strong>04-2622-2021（官方 08:00–18:00，1/1 是否營業【待確認】，取行李請於 18:00 前）</li>
+              </ul>
+            </div>
+          </section>
         </div>
-    </div>
+      `;
+    }
 
-    <script>
-        // 音效管理器 (Tone.js)
-        const SoundFX = {
-            synth: null,
-            started: false,
-            init: async function() {
-                if (this.started) return;
-                await Tone.start();
-                this.synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "sine" },
-                    envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 1 }
-                }).toDestination();
-                this.synth.volume.value = -8; 
-                this.started = true;
-            },
-            playSuccess: function() {
-                if(!this.started) return;
-                const now = Tone.now();
-                this.synth.triggerAttackRelease("C5", "8n", now);
-                this.synth.triggerAttackRelease("E5", "8n", now + 0.1);
-                this.synth.triggerAttackRelease("G5", "4n", now + 0.2);
-            },
-            playError: function() {
-                if(!this.started) return;
-                this.synth.triggerAttackRelease("C3", "4n");
-            },
-            playAction: function() {
-                if(!this.started) return;
-                this.synth.triggerAttackRelease("G4", "16n");
-            },
-            playDanger: function() {
-                if(!this.started) return;
-                const now = Tone.now();
-                this.synth.triggerAttackRelease("D3", "8n", now);
-                this.synth.triggerAttackRelease("D3", "2n", now + 0.2);
-            }
-        };
+    // 2. 車班
+    function renderTrains() {
+      const activeStop = BUS_STOPS.find((s) => s.id === state.selectedBusStopId) || BUS_STOPS[0];
+      const seg = TRAIN_SEGMENTS[state.trainSegmentTab];
 
-        // 視覺特效管理器
-        const VFX = {
-            overlay: document.getElementById('fx-overlay'),
-            flash: function(color, duration = 300) {
-                this.overlay.style.backgroundColor = color;
-                this.overlay.style.opacity = '1';
-                setTimeout(() => { this.overlay.style.opacity = '0'; }, duration);
-            },
-            screenShake: function() {
-                const body = document.body;
-                body.style.transform = 'translate(5px, 5px)';
-                setTimeout(() => body.style.transform = 'translate(-5px, -5px)', 50);
-                setTimeout(() => body.style.transform = 'translate(5px, -5px)', 100);
-                setTimeout(() => body.style.transform = 'translate(-5px, 5px)', 150);
-                setTimeout(() => body.style.transform = 'translate(0, 0)', 200);
-            }
-        };
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-2xl font-black flex items-center gap-2">
+              <i data-lucide="train-front" class="w-7 h-7 text-[#0284C7]"></i> 鐵道與公車時刻表
+            </h2>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://tip.railway.gov.tw" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl bg-white border-2 border-[#3D312A] text-xs font-bold flex items-center gap-1 hover:bg-[#E0F2FE]">
+                台鐵官網時刻表 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+              <a href="https://citybus-free.taichung.gov.tw/driving-map?route=178" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl bg-white border-2 border-[#3D312A] text-xs font-bold flex items-center gap-1 hover:bg-[#FEF3C7]">
+                台中178/179公車動態 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
 
-        // Canvas 動態背景
-        function initCanvasBackground() {
-            const canvas = document.getElementById('space-canvas');
-            const ctx = canvas.getContext('2d');
-            let width, height;
-            let stars = [];
-            let meteors = [];
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#38BDF8] p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#38BDF8] text-white text-xs font-black border border-[#3D312A]">去程｜Day 1 (1/1 五)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-xs font-black border border-[#F59E0B]">需上車補票</span>
+              </div>
+              <div class="font-black text-xl text-[#3D312A]">推拉式自強號 113 次</div>
+              <div class="my-4 flex items-center justify-between bg-[#F0F9FF] p-3.5 rounded-2xl border-2 border-dashed border-[#7DD3FC]">
+                <div class="text-center">
+                  <div class="text-xs font-bold text-[#6B5B4E]">松山</div>
+                  <div class="text-2xl font-black text-[#0284C7]">08:17</div>
+                </div>
+                <div class="flex-1 px-3 text-center">
+                  <div class="text-[11px] font-bold text-[#0369A1]">經大甲 10:46（勿下車）</div>
+                  <div class="border-t-2 border-[#3D312A] border-dotted my-1"></div>
+                  <div class="text-[11px] font-bold text-[#6B5B4E]">車程 2小時39分</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xs font-bold text-[#6B5B4E]">清水</div>
+                  <div class="text-2xl font-black text-[#0284C7]">10:56</div>
+                </div>
+              </div>
+              <p class="text-xs font-medium text-[#57493E] leading-relaxed">
+                ⚠️ 10:56 抵清水（10:57 開）。原票買到大甲、續搭至清水，上車請主動找列車長補票（越站段差額），大甲後座位不保證。元旦連假人多，請提早 20 分鐘至松山車站。
+              </p>
+            </div>
 
-            function resize() {
-                width = window.innerWidth;
-                height = window.innerHeight;
-                canvas.width = width;
-                canvas.height = height;
-            }
+            <div class="bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#FF6B8B] p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#FF6B8B] text-white text-xs font-black border border-[#3D312A]">回程｜Day 3 (1/3 日)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-black border border-[#22C55E]">✓ 已訂好</span>
+              </div>
+              <div class="font-black text-xl text-[#3D312A]">自強號 (EMU3000) 120 次</div>
+              <div class="my-4 flex items-center justify-between bg-[#FFF0F3] p-3.5 rounded-2xl border-2 border-dashed border-[#FDA4AF]">
+                <div class="text-center">
+                  <div class="text-xs font-bold text-[#6B5B4E]">大甲</div>
+                  <div class="text-2xl font-black text-[#E11D48]">13:16</div>
+                </div>
+                <div class="flex-1 px-3 text-center">
+                  <div class="text-[11px] font-bold text-[#E11D48]">直達松山</div>
+                  <div class="border-t-2 border-[#3D312A] border-dotted my-1"></div>
+                  <div class="text-[11px] font-bold text-[#6B5B4E]">車程 2小時12分</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xs font-bold text-[#6B5B4E]">松山</div>
+                  <div class="text-2xl font-black text-[#E11D48]">15:28</div>
+                </div>
+              </div>
+              <p class="text-xs font-medium text-[#57493E] leading-relaxed">
+                ✨ EMU3000 特仕車：第 6 節為騰雲座艙（不發售無座票）、第 9–11 節為自由座車廂。請依票面車廂座位入座，13:00 前離開旅館前往車站。
+              </p>
+            </div>
+          </div>
 
-            class Star {
-                constructor() { this.reset(); }
-                reset() {
-                    this.x = Math.random() * width;
-                    this.y = Math.random() * height;
-                    this.size = Math.random() * 2;
-                    this.speed = Math.random() * 0.5 + 0.1;
-                    this.brightness = Math.random();
-                    this.fadeSpeed = Math.random() * 0.02 + 0.005;
-                }
-                update() {
-                    this.y -= this.speed; // 星星往上飄 (飛船往前飛的感覺)
-                    if (this.y < 0) {
-                        this.reset();
-                        this.y = height;
-                    }
-                    this.brightness += this.fadeSpeed;
-                    if (this.brightness > 1 || this.brightness < 0.2) {
-                        this.fadeSpeed = -this.fadeSpeed;
-                    }
-                }
-                draw() {
-                    ctx.fillStyle = `rgba(255, 255, 255, ${this.brightness})`;
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
+          <section class="bg-[#FFFBEB] rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#F59E0B]">
+            <h3 class="font-black text-lg text-[#B45309] flex items-center gap-2 mb-3">
+              <i data-lucide="bus" class="w-5 h-5"></i> Day 1 高美濕地關鍵公車（178 / 179 路）
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="bg-white p-4 rounded-2xl border-2 border-[#3D312A]">
+                <div class="font-black text-sm text-[#D97706]">★ 去程首選：179 路假日班次（不要等 178！）</div>
+                <div class="text-lg font-black my-1">約 13:34 中山董公街口 → 約 13:54 高美濕地</div>
+                <ul class="text-xs text-[#57493E] space-y-1 list-disc pl-4">
+                  <li><strong>13:30 是 179 路假日表班次</strong>（假日清水車站發車：07:30/09:00/10:30/<strong>13:30</strong>/15:00/16:30/18:00）；178 路假日中午僅 14:30 一班，千萬不要等 178！</li>
+                  <li>請於 <strong>13:25 前</strong>到「中山董公街口」北上側等車，「高美濕地」站下車。</li>
+                  <li>1/1 木棧道官方開放 <strong>08:00–16:13</strong>（已確認），14:30 班次太晚不推薦。</li>
+                  <li>小型巴士座位有限，若長輩想保證座位可回清水車站起站搭 13:30。</li>
+                </ul>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border-2 border-[#3D312A]">
+                <div class="font-black text-sm text-[#0284C7]">★ 回程首選：178 / 179 公車（往清水車站）</div>
+                <div class="text-lg font-black my-1">約 15:28–15:32 高美濕地 → 約 15:47 清水</div>
+                <ul class="text-xs text-[#57493E] space-y-1 list-disc pl-4">
+                  <li>回程推估約 15:28–15:32 經高美濕地站（非官方保證），請 <strong>15:20 前</strong>到站牌候車（回程站牌可能不同側）。</li>
+                  <li>在<strong>「清水」站</strong>下車，步行回清水車站取行李（行李房官方 08:00–18:00，務必 18:00 前取完）。</li>
+                  <li>備選：約 15:58 前後班次（待確認，須留意與回大甲火車銜接）。</li>
+                </ul>
+              </div>
+            </div>
 
-            class Meteor {
-                constructor() { this.reset(); }
-                reset() {
-                    this.x = Math.random() * width * 1.5;
-                    this.y = -50;
-                    this.speedX = -Math.random() * 5 - 2;
-                    this.speedY = Math.random() * 5 + 2;
-                    this.active = Math.random() < 0.01; 
-                }
-                update() {
-                    if (this.active) {
-                        this.x += this.speedX;
-                        this.y += this.speedY;
-                        if (this.x < 0 || this.y > height) this.active = false;
-                    } else if (Math.random() < 0.005) {
-                        this.reset();
-                        this.active = true;
-                    }
-                }
-                draw() {
-                    if (!this.active) return;
-                    ctx.strokeStyle = 'rgba(100, 200, 255, 0.8)';
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.moveTo(this.x, this.y);
-                    ctx.lineTo(this.x - this.speedX * 8, this.y - this.speedY * 8); 
-                    ctx.stroke();
-                }
-            }
+            <div class="mt-4 pt-4 border-t-2 border-dashed border-[#F59E0B]/50 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-black text-base text-[#3D312A] flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-[#E11D48]"></i> 公車站牌地圖位置（點選站牌切換地圖）
+                </h4>
+                <a href="${activeStop.mapUrl}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl bg-[#FDE047] border-2 border-[#3D312A] text-xs font-black flex items-center gap-1 hover:brightness-95">
+                  開啟「${escapeHtml(activeStop.name)}」導航 <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
 
-            function initObjects() {
-                stars = []; meteors = [];
-                for (let i = 0; i < 200; i++) stars.push(new Star());
-                for (let i = 0; i < 4; i++) meteors.push(new Meteor());
-            }
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${BUS_STOPS.map((stop) => {
+                  const isSelected = stop.id === activeStop.id;
+                  return `
+                    <button onclick="selectBusStop('${stop.id}')" class="text-left p-3 rounded-2xl border-2 border-[#3D312A] transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#3D312A] text-white shadow-[3px_3px_0px_#F59E0B] -translate-y-0.5'
+                        : 'bg-white text-[#3D312A] hover:bg-[#FFF5E4]'
+                    }">
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black text-white mb-1" style="background-color:${stop.badgeColor}">
+                        ${stop.badge}
+                      </span>
+                      <div class="font-black text-sm leading-tight">${escapeHtml(stop.name)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
 
-            function animate() {
-                // 深藍色宇宙背景，保留一點殘影製造速度感
-                ctx.fillStyle = 'rgba(11, 16, 33, 0.3)'; 
-                ctx.fillRect(0, 0, width, height);
+              <div class="bg-white p-3.5 rounded-2xl border-2 border-[#3D312A] space-y-2.5">
+                <div class="text-xs sm:text-sm font-bold text-[#4B3F35]">
+                  📍 <span class="text-[#B45309]">${escapeHtml(activeStop.name)}：</span>${escapeHtml(activeStop.tip)}
+                </div>
+                <div class="rounded-xl overflow-hidden border-2 border-[#3D312A] h-[280px] sm:h-[320px]">
+                  <iframe title="${escapeHtml(activeStop.name)} 地圖" width="100%" height="100%" style="border:0" loading="lazy"
+                    src="https://maps.google.com/maps?q=${encodeURIComponent(activeStop.mapQuery)}&t=&z=17&ie=UTF8&iwloc=&output=embed">
+                  </iframe>
+                </div>
+              </div>
+            </div>
+          </section>
 
-                stars.forEach(s => { s.update(); s.draw(); });
-                meteors.forEach(m => { m.update(); m.draw(); });
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#3D312A]">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-black text-lg">海線區間車與轉乘時刻表（2026/12/25 官網核對）</h3>
+                <p class="text-xs text-[#6B5B4E] font-medium">
+                  已含 12/29 微調後班表；區間車刷悠遊卡 / 一卡通，對號車（如 130 次）需購買對號票。
+                </p>
+              </div>
+              <div class="flex gap-1.5 flex-wrap">
+                ${[
+                  { id: 'qsToDj', label: 'Day1 清水→大甲' },
+                  { id: 'djToYl', label: 'Day2 大甲→苑裡' },
+                  { id: 'ylToDj', label: 'Day2 苑裡→大甲' }
+                ].map((s) => `
+                  <button onclick="selectTrainSegment('${s.id}')" class="px-3 py-1.5 rounded-xl border-2 border-[#3D312A] text-xs font-black transition cursor-pointer ${
+                    state.trainSegmentTab === s.id ? 'bg-[#FDE047]' : 'bg-[#FFFDF6] hover:bg-[#FFF5E4]'
+                  }">${s.label}</button>
+                `).join('')}
+              </div>
+            </div>
 
-                requestAnimationFrame(animate);
-            }
+            <div class="mb-2 font-black text-sm text-[#0284C7]">${seg.title}（${seg.subtitle}）</div>
 
-            window.addEventListener('resize', () => { resize(); initObjects(); });
-            resize();
-            initObjects();
-            animate();
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse min-w-[480px]">
+                <thead>
+                  <tr class="bg-[#FFF5E4] border-y-2 border-[#3D312A] text-left">
+                    <th class="py-2.5 px-3 font-black">車次</th>
+                    <th class="py-2.5 px-3 font-black">車種</th>
+                    <th class="py-2.5 px-3 font-black">出發</th>
+                    <th class="py-2.5 px-3 font-black">抵達</th>
+                    <th class="py-2.5 px-3 font-black">全票</th>
+                    <th class="py-2.5 px-3 font-black">備註</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${seg.trains.map((t) => `
+                    <tr class="border-b border-[#E8DCC8] ${
+                      t.recommended ? 'bg-[#DCFCE7]/70 font-bold' : t.warn ? 'bg-[#FEE2E2]/50 text-[#991B1B]' : ''
+                    }">
+                      <td class="py-2.5 px-3 font-black">${t.recommended ? '<span class="text-[#15803D] mr-1">★</span>' : ''}${t.no}</td>
+                      <td class="py-2.5 px-3">${t.type}</td>
+                      <td class="py-2.5 px-3 font-black">${t.dep}</td>
+                      <td class="py-2.5 px-3 font-black">${t.arr}</td>
+                      <td class="py-2.5 px-3">${t.price}</td>
+                      <td class="py-2.5 px-3 text-xs">
+                        ${t.recommended ? '<span class="inline-block px-2 py-0.5 rounded-full bg-[#22C55E] text-white font-black mr-1.5">建議班次</span>' : ''}
+                        ${escapeHtml(t.note)}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // 3. 住宿（茂華商務旅館，17:00 入住，已移除地址不一致區塊）
+    function renderHotel() {
+      return `
+        <div class="space-y-6">
+          <h2 class="text-2xl font-black flex items-center gap-2">
+            <i data-lucide="bed-double" class="w-7 h-7 text-[#9333EA]"></i> 住宿資訊：茂華商務旅館
+          </h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#A855F7] p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] border border-[#22C55E] text-xs font-black">
+                    ✓ 已訂好・連住兩晚（1/1 – 1/3）
+                  </span>
+                  <h3 class="text-2xl font-black mt-2">茂華商務旅館</h3>
+                  <p class="text-xs font-bold text-[#6B5B4E]">Maohua Motel（大甲茂華商旅）｜台中市旅館 360 號</p>
+                </div>
+                <a href="tel:0426873377" class="px-4 py-2 rounded-2xl bg-[#FAF5FF] border-2 border-[#3D312A] font-black text-sm flex items-center gap-1.5 hover:bg-[#F3E8FF]">
+                  <i data-lucide="phone" class="w-4 h-4 text-[#9333EA]"></i> 04-2687-3377
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-2xl bg-[#FFFBEB] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#B45309]">入住時間</div>
+                  <div class="font-black text-sm mt-1">17:00 後</div>
+                  <div class="text-[11px] text-[#6B5B4E]">預計 Day 1 傍晚入住</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#F0FDF4] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#15803D]">退房時間</div>
+                  <div class="font-black text-sm mt-1">11:00 前</div>
+                  <div class="text-[11px] text-[#6B5B4E]">Day 3 退房可寄放行李</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#FFF0F3] border-2 border-[#3D312A]">
+                  <div class="text-xs font-bold text-[#E11D48]">住宿總費用</div>
+                  <div class="font-black text-sm mt-1">NT$ 11,768.56</div>
+                  <div class="text-[11px] text-[#6B5B4E]">(2晚) 每人 $2,942</div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm">
+                <div class="flex items-start gap-2">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-[#9333EA] shrink-0 mt-0.5"></i>
+                  <span><strong>地理位置：</strong>距大甲火車站約 700 公尺（步行約 11 分鐘），近大甲鎮瀾宮，樓下就是熱鬧的蔣公路夜市！</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5"></i>
+                  <span><strong>館內服務：</strong>24 小時櫃檯、行李寄放、免費自行車租借、無線網路、自助洗衣（收費）。</span>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i data-lucide="info" class="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5"></i>
+                  <span><strong>環保提醒：</strong>旅館不主動提供一次性盥洗備品，請記得自備牙刷牙膏喔！</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="https://www.maohua.com.tw/" target="_blank" rel="noreferrer" class="px-4 py-2 rounded-xl bg-[#3D312A] text-white text-xs font-black flex items-center gap-1.5 hover:opacity-90">
+                  茂華商旅官方網站 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/?api=1&query=茂華商務旅館+台中市大甲區孔雀路55號" target="_blank" rel="noreferrer" class="px-4 py-2 rounded-xl bg-[#FDE047] border-2 border-[#3D312A] text-xs font-black flex items-center gap-1.5 hover:brightness-95">
+                  開啟 Google 地圖導航 <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#3D312A] p-4 flex flex-col">
+              <div class="font-black text-sm mb-2 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-4 h-4 text-[#E11D48]"></i> 茂華商務旅館位置地圖
+              </div>
+              <div class="flex-1 min-h-[300px] rounded-2xl overflow-hidden border-2 border-[#3D312A]">
+                <iframe title="茂華商務旅館地圖" width="100%" height="100%" style="border:0; min-height:300px;" loading="lazy"
+                  src="https://maps.google.com/maps?q=茂華商務旅館+大甲&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. 行程
+    function renderItinerary() {
+      const day = ITINERARY_DATA[state.activeDay];
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-2xl font-black flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-7 h-7 text-[#F59E0B]"></i> 三日行程時間軸
+            </h2>
+
+            <div class="flex gap-2">
+              ${Object.values(ITINERARY_DATA).map((d) => {
+                const isActive = state.activeDay === d.id;
+                return `
+                  <button onclick="switchDay('${d.id}')" class="px-4 py-2 rounded-2xl border-2 border-[#3D312A] font-black text-xs sm:text-sm transition-all cursor-pointer ${
+                    isActive ? 'text-white shadow-[3px_3px_0px_#3D312A] -translate-y-0.5' : 'bg-white text-[#3D312A] hover:bg-[#FFF5E4]'
+                  }" style="${isActive ? `background-color:${d.color}` : ''}">
+                    ${d.shortTitle}<span class="hidden sm:inline"> (${d.date.slice(5, 10)})</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-3xl border-2 border-[#3D312A] flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background-color:${day.bgLight}">
+            <div>
+              <div class="text-xs font-black" style="color:${day.color}">${day.date}</div>
+              <div class="text-lg sm:text-xl font-black text-[#3D312A]">${day.theme}</div>
+            </div>
+            <div class="text-xs font-bold bg-white/80 px-3 py-1.5 rounded-xl border border-[#3D312A]/20">
+              💡 點擊任一景點卡片即可切換右側 Google 地圖位置
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              ${day.items.map((item, idx) => {
+                const isSelected = state.selectedMapTitle === item.title;
+                const foodButtons = (item.foodIds || []).map((fid) => {
+                  const f = FOOD_DATA.find((x) => x.id === fid);
+                  if (!f) return '';
+                  return `
+                    <button onclick="event.stopPropagation(); jumpToFood('${fid}')" class="px-2.5 py-1 rounded-full text-xs font-black border border-[#3D312A] flex items-center gap-1 hover:scale-105 transition cursor-pointer ${
+                      f.ashinPick ? 'bg-[#FFE4E6] text-[#BE123C]' : 'bg-[#FEF08A] text-[#854D0E]'
+                    }">
+                      <i data-lucide="utensils" class="w-3 h-3"></i>
+                      ${escapeHtml(f.name)}${f.ashinPick ? ' 🔥阿信推薦' : ''}
+                    </button>
+                  `;
+                }).join('');
+
+                return `
+                  <div onclick="selectItinerarySpot('${item.id}')" class="cursor-pointer bg-white rounded-3xl border-2 border-[#3D312A] p-4 sm:p-5 transition-all ${
+                    isSelected ? 'shadow-[5px_5px_0px_#FF6B8B] ring-2 ring-[#FF6B8B]/40' : 'shadow-[3px_3px_0px_#E8DCC8] hover:shadow-[4px_4px_0px_#3D312A]'
+                  }">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full text-white text-xs font-black flex items-center justify-center border-2 border-[#3D312A]" style="background-color:${day.color}">${idx + 1}</span>
+                        <span class="font-black text-sm sm:text-base text-[#3D312A] flex items-center gap-1">
+                          <i data-lucide="clock" class="w-4 h-4 text-[#8C7A6B]"></i> ${escapeHtml(item.time)}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-[11px] font-bold text-[#4B5563]">⏱ ${escapeHtml(item.duration)}</span>
+                        ${item.isPending ? '<span class="px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#EF4444] text-[11px] font-black">待確認</span>' : ''}
+                      </div>
+                    </div>
+
+                    <h3 class="font-black text-lg text-[#3D312A] mb-1.5">${escapeHtml(item.title)}</h3>
+
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F0F9FF] text-[#0369A1] text-xs font-bold mb-2.5">
+                      <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i> 交通：${escapeHtml(item.transport)}
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-[#4B3F35] leading-relaxed mb-3">${escapeHtml(item.note)}</p>
+
+                    <div class="p-2.5 rounded-2xl bg-[#FFFDF6] border border-dashed border-[#D6C7B2] text-xs font-bold text-[#6B5B4E] flex items-start gap-2 ${foodButtons ? 'mb-3' : ''}">
+                      <i data-lucide="camera" class="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5"></i>
+                      <span>拍照重點：${escapeHtml(item.photoTip)}</span>
+                    </div>
+
+                    ${foodButtons ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-[#F3E8D8]">${foodButtons}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="lg:col-span-5 lg:sticky lg:top-32 bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#3D312A] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-[#8C7A6B]">Google 地圖對應景點</div>
+                  <div class="font-black text-base text-[#3D312A] truncate">${escapeHtml(state.selectedMapTitle)}</div>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(state.selectedMapQuery)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-xl bg-[#FDE047] border-2 border-[#3D312A] text-xs font-black flex items-center gap-1 shrink-0 hover:brightness-95">
+                  導航 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+              <div class="rounded-2xl overflow-hidden border-2 border-[#3D312A] h-[340px] lg:h-[420px]">
+                <iframe title="${escapeHtml(state.selectedMapTitle)}" width="100%" height="100%" style="border:0" loading="lazy"
+                  src="https://maps.google.com/maps?q=${encodeURIComponent(state.selectedMapQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed">
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. 天氣（12/26 第 2 次中央氣象署鄉鎮預報追蹤表 + 即時天氣 API）
+    function renderWeather() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-black flex items-center gap-2">
+                <i data-lucide="cloud-sun" class="w-7 h-7 text-[#0EA5E9]"></i> 三地即時天氣與預報
+              </h2>
+              <p class="text-xs text-[#6B5B4E] font-medium mt-0.5">
+                串接即時氣象資料 + 2026/12/26 中央氣象署鄉鎮追蹤預報，海邊風大請特別留意體感溫度！
+              </p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="refreshWeather()" class="px-3.5 py-2 rounded-xl bg-white border-2 border-[#3D312A] text-xs font-black flex items-center gap-1.5 hover:bg-[#E0F2FE] cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${state.weatherLoading ? 'animate-spin' : ''}"></i> 更新天氣
+              </button>
+              <a href="https://www.cwa.gov.tw" target="_blank" rel="noreferrer" class="px-3.5 py-2 rounded-xl bg-[#38BDF8] text-white border-2 border-[#3D312A] text-xs font-black flex items-center gap-1">
+                中央氣象署 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+
+          ${state.weatherError ? `<div class="p-4 rounded-2xl bg-[#FEF2F2] border-2 border-[#EF4444] text-sm font-bold text-[#B91C1C]">${escapeHtml(state.weatherError)}</div>` : ''}
+
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] p-5 shadow-[5px_5px_0px_#0EA5E9] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#38BDF8] text-[11px] font-black mb-1">
+                  中央氣象署鄉鎮預報・資料時間 12/26 20:30（查詢 20:55）
+                </span>
+                <h3 class="font-black text-lg text-[#3D312A]">🌡️ 1/1–1/3 天氣追蹤（2026/12/26 第 2 次更新）</h3>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6601200" target="_blank" rel="noreferrer" class="px-2.5 py-1 rounded-xl bg-[#F0F9FF] border-2 border-[#3D312A] text-xs font-black text-[#0369A1] hover:bg-[#E0F2FE] flex items-center gap-1">
+                  清水預報 <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+                <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6601100" target="_blank" rel="noreferrer" class="px-2.5 py-1 rounded-xl bg-[#FAF5FF] border-2 border-[#3D312A] text-xs font-black text-[#7E22CE] hover:bg-[#F3E8FF] flex items-center gap-1">
+                  大甲預報 <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+                <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000502" target="_blank" rel="noreferrer" class="px-2.5 py-1 rounded-xl bg-[#FFF7ED] border-2 border-[#3D312A] text-xs font-black text-[#C2410C] hover:bg-[#FFEDD5] flex items-center gap-1">
+                  苑裡預報 <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#FEF2F2] border-2 border-[#FCA5A5] text-xs sm:text-sm font-bold text-[#991B1B] leading-relaxed">
+              ❄️ <strong>最新結論：</strong>1/1 溫度小幅上修，但<strong>風力明顯上修至 ≥6 級東北風</strong>，體感比先前更冷；<strong>1/2 首次納入官方預報，為目前最冷的一天（全天體感 6–8°C、最低 6–7°C）</strong>；1/3 尚無官方逐日預報【待確認】。目前暫無降雨訊號，但官方未提供降雨機率，不能當作保證不下雨（請備妥摺疊傘/輕便雨衣）。後續每晚追蹤更新至 12/31。
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-[#F0F9FF] border-y-2 border-[#3D312A] text-left">
+                    <th class="py-2.5 px-3 font-black">日期 / 地點</th>
+                    <th class="py-2.5 px-3 font-black">時段</th>
+                    <th class="py-2.5 px-3 font-black">天氣</th>
+                    <th class="py-2.5 px-3 font-black">最高 / 最低溫</th>
+                    <th class="py-2.5 px-3 font-black">體感最高 / 最低</th>
+                    <th class="py-2.5 px-3 font-black">風力</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E8DCC8]">
+                  <tr class="bg-[#FFF0F3]/40"><td class="py-2 px-3 font-black">1/1 清水（高美濕地）</td><td class="py-2 px-3 font-bold">白天</td><td class="py-2 px-3">🌤️ 晴時多雲</td><td class="py-2 px-3 font-bold">18 / 15°C</td><td class="py-2 px-3 font-black text-[#0284C7]">13 / 9°C</td><td class="py-2 px-3 font-black text-[#DC2626]">≥6 級東北風</td></tr>
+                  <tr><td class="py-2 px-3 font-bold">1/1 清水</td><td class="py-2 px-3 font-bold">晚上</td><td class="py-2 px-3">☁️ 多雲時陰</td><td class="py-2 px-3 font-bold">15 / 14°C</td><td class="py-2 px-3 font-black text-[#0284C7]">9 / 7°C</td><td class="py-2 px-3 font-black text-[#DC2626]">≥6 級東北風</td></tr>
+                  <tr><td class="py-2 px-3 font-bold">1/1 大甲</td><td class="py-2 px-3 font-bold">白天</td><td class="py-2 px-3">🌤️ 晴時多雲</td><td class="py-2 px-3 font-bold">18 / 15°C</td><td class="py-2 px-3 font-black text-[#0284C7]">12 / 8°C</td><td class="py-2 px-3 font-black text-[#DC2626]">≥6 級東北風</td></tr>
+                  <tr class="bg-[#FFF0F3]/40"><td class="py-2 px-3 font-black">1/1 大甲（夜市）</td><td class="py-2 px-3 font-bold">晚上</td><td class="py-2 px-3">☁️ 多雲時陰</td><td class="py-2 px-3 font-bold">15 / 13°C</td><td class="py-2 px-3 font-black text-[#DC2626]">8 / 7°C</td><td class="py-2 px-3 font-black text-[#DC2626]">≥6 級東北風</td></tr>
+                  <tr class="bg-[#EFF6FF]/60"><td class="py-2 px-3 font-black">1/2 大甲</td><td class="py-2 px-3 font-bold">白天</td><td class="py-2 px-3">🌤️ 晴時多雲</td><td class="py-2 px-3 font-bold">14 / 13°C</td><td class="py-2 px-3 font-black text-[#1D4ED8]">8 / 7°C</td><td class="py-2 px-3 font-bold text-[#B45309]">5 級東北風</td></tr>
+                  <tr class="bg-[#EFF6FF]/60"><td class="py-2 px-3 font-bold">1/2 大甲</td><td class="py-2 px-3 font-bold">晚上</td><td class="py-2 px-3">🌤️ 晴時多雲</td><td class="py-2 px-3 font-bold">14 / 13°C</td><td class="py-2 px-3 font-black text-[#1D4ED8]">11 / 7°C</td><td class="py-2 px-3 font-bold text-[#B45309]">5 級東北風</td></tr>
+                  <tr class="bg-[#FEF2F2]/60"><td class="py-2 px-3 font-black">1/2 苑裡</td><td class="py-2 px-3 font-bold">白天</td><td class="py-2 px-3">⛅ 多雲時晴</td><td class="py-2 px-3 font-bold">14 / 13°C</td><td class="py-2 px-3 font-black text-[#DC2626]">7 / 6°C</td><td class="py-2 px-3 font-black text-[#DC2626]">≥6 級東北風</td></tr>
+                  <tr class="bg-[#EFF6FF]/60"><td class="py-2 px-3 font-bold">1/2 苑裡</td><td class="py-2 px-3 font-bold">晚上</td><td class="py-2 px-3">🌤️ 晴時多雲</td><td class="py-2 px-3 font-bold">13 / 13°C</td><td class="py-2 px-3 font-black text-[#1D4ED8]">11 / 6°C</td><td class="py-2 px-3 font-bold text-[#B45309]">5 級東北風</td></tr>
+                  <tr class="bg-[#F9FAFB] text-[#6B7280]"><td class="py-2 px-3 font-black">1/3 大甲</td><td class="py-2 px-3 font-bold">全天</td><td colspan="4" class="py-2 px-3 font-bold">⏳ 尚無官方逐日預報（待確認，每晚追蹤更新）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${WEATHER_LOCATIONS.map((loc) => {
+              const w = state.weatherData[loc.id];
+              const current = w?.current;
+              const daily = w?.daily;
+              const info = current ? getWeatherInfo(current.weather_code) : null;
+
+              return `
+                <div class="bg-white rounded-3xl border-2 border-[#3D312A] p-5 shadow-[5px_5px_0px_#3D312A] flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <div>
+                        <h3 class="font-black text-lg" style="color:${loc.color}">${loc.name}</h3>
+                        <p class="text-[11px] font-bold text-[#6B5B4E]">${loc.subtitle}</p>
+                      </div>
+                      <div class="text-4xl">${info ? info.emoji : '⏳'}</div>
+                    </div>
+
+                    ${current ? `
+                      <div class="my-3 p-3.5 rounded-2xl border-2 border-[#3D312A]" style="background-color:${loc.bg}">
+                        <div class="flex items-end justify-between">
+                          <div>
+                            <div class="text-3xl font-black text-[#3D312A]">${Math.round(current.temperature_2m)}°C</div>
+                            <div class="text-xs font-bold text-[#57493E]">${info.label}</div>
+                          </div>
+                          <div class="text-right space-y-1 text-xs font-bold">
+                            <div class="flex items-center justify-end gap-1"><i data-lucide="thermometer" class="w-3.5 h-3.5 text-[#EF4444]"></i> 體感 ${Math.round(current.apparent_temperature)}°C</div>
+                            <div class="flex items-center justify-end gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-[#0284C7]"></i> 降雨 ${daily?.precipitation_probability_max?.[0] ?? 0}%</div>
+                            <div class="flex items-center justify-end gap-1"><i data-lucide="wind" class="w-3.5 h-3.5 text-[#64748B]"></i> 風速 ${current.wind_speed_10m} km/h</div>
+                          </div>
+                        </div>
+                      </div>
+                      ${daily ? `
+                        <div class="space-y-1.5 mt-3">
+                          <div class="text-xs font-black text-[#8C7A6B]">近期預報</div>
+                          ${daily.time.slice(1, 5).map((dateStr, i) => {
+                            const dInfo = getWeatherInfo(daily.weather_code[i + 1]);
+                            return `
+                              <div class="flex items-center justify-between text-xs py-1 border-b border-dashed border-[#E8DCC8]">
+                                <span class="font-bold">${dateStr.slice(5)}</span>
+                                <span>${dInfo.emoji} ${dInfo.label}</span>
+                                <span class="font-bold text-[#0284C7]">💧${daily.precipitation_probability_max[i + 1]}%</span>
+                                <span class="font-black">${Math.round(daily.temperature_2m_min[i + 1])}°–${Math.round(daily.temperature_2m_max[i + 1])}°</span>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : ''}
+                    ` : `<div class="py-10 text-center text-xs font-bold text-[#8C7A6B]">正在載入即時氣象資料...</div>`}
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-[#E8DCC8] text-xs font-bold text-[#57493E]">🧣 ${loc.tip}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <section class="bg-[#FFFBEB] rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#F59E0B]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-black text-lg text-[#B45309]">🧥 三日行程穿著建議（依 12/26 第 2 次預報更新）</h3>
+              <a href="https://gaomei.com.tw/gaomei-wetland/opening-hours/" target="_blank" rel="noreferrer" class="px-3 py-1 rounded-xl bg-white border-2 border-[#3D312A] text-xs font-black flex items-center gap-1">
+                高美濕地木棧道開放查詢 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="bg-white p-3.5 rounded-2xl border-2 border-[#3D312A]">
+                <div class="font-black text-sm text-[#E11D48]">Day 1 (1/1) 清水 + 高美濕地 + 夜市</div>
+                <p class="text-xs text-[#4B3F35] mt-1 leading-relaxed">
+                  下午高美濕地 <strong>≥6 級東北風、體感最低 9°C</strong>：務必穿<strong>防風連帽外套 + 保暖中層、固定帽子、圍巾/脖圍、手套、防滑好走的鞋</strong>（長輩與辰辰加強）。晚上大甲夜市體感 <strong>7–8°C</strong>，保暖層不要脫！
+                </p>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border-2 border-[#3D312A]">
+                <div class="font-black text-sm text-[#D97706]">Day 2 (1/2) 大甲 + 苑裡（目前最冷！）</div>
+                <p class="text-xs text-[#4B3F35] mt-1 leading-relaxed">
+                  全天體感多在 <strong>6–8°C</strong>、苑裡白天吹 <strong>≥6 級東北風</strong>：<strong>防風外套請整天穿著</strong>，內搭保暖洋蔥式穿搭，並隨身攜帶輕便摺疊傘 / 雨衣備用。
+                </p>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border-2 border-[#3D312A]">
+                <div class="font-black text-sm text-[#15803D]">Day 3 (1/3) 大甲返程</div>
+                <p class="text-xs text-[#4B3F35] mt-1 leading-relaxed">
+                  尚無官方逐日預報（待確認），請以輕便保暖穿搭為主，別忘了預留雙手與行李空間裝滿滿的伴手禮！
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // 6. 美食（28間完整清單 + 明顯標示「阿信推薦」與「行程已安排」）
+    function renderFood() {
+      const ashinCount = FOOD_DATA.filter((f) => f.ashinPick).length;
+      const itinCount = FOOD_DATA.filter((f) => Boolean(f.inItinerary)).length;
+      const djCount = FOOD_DATA.filter((f) => f.area === '大甲').length;
+      const qsCount = FOOD_DATA.filter((f) => f.area === '清水').length;
+      const ylCount = FOOD_DATA.filter((f) => f.area === '苑裡').length;
+
+      const filters = [
+        { id: 'ALL', label: `全部 (${FOOD_DATA.length})` },
+        { id: 'ASHIN', label: `🔥 達之友阿信推薦 (${ashinCount})`, special: 'ashin' },
+        { id: 'ITINERARY', label: `★ 行程已安排 (${itinCount})`, special: 'itinerary' },
+        { id: '大甲', label: `大甲 (${djCount})` },
+        { id: '清水', label: `清水 (${qsCount})` },
+        { id: '苑裡', label: `苑裡 (${ylCount})` }
+      ];
+
+      const filtered = FOOD_DATA.filter((item) => {
+        if (state.foodFilter === 'ALL') return true;
+        if (state.foodFilter === 'ASHIN') return item.ashinPick;
+        if (state.foodFilter === 'ITINERARY') return Boolean(item.inItinerary);
+        return item.area === state.foodFilter;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-2xl font-black flex items-center gap-2">
+              <i data-lucide="utensils" class="w-7 h-7 text-[#E11D48]"></i> 三鎮必吃美食總整理（共 ${FOOD_DATA.length} 間）
+            </h2>
+            <p class="text-xs font-medium text-[#6B5B4E] mt-0.5">
+              查證於 2026 年 12 月，元旦連假營業時間與價格請以現場為準；點擊愛心可打卡保存！
+            </p>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-3xl border-2 border-[#3D312A] flex flex-wrap gap-2 items-center">
+            ${filters.map((btn) => {
+              const active = state.foodFilter === btn.id;
+              let cls = 'bg-[#FFFDF6] text-[#3D312A] hover:bg-[#FFF5E4]';
+              if (active) {
+                cls = btn.special === 'ashin'
+                  ? 'bg-[#FF3B6B] text-white shadow-[2px_2px_0px_#3D312A]'
+                  : btn.special === 'itinerary'
+                  ? 'bg-[#FDE047] text-[#3D312A] shadow-[2px_2px_0px_#3D312A]'
+                  : 'bg-[#3D312A] text-white';
+              } else if (btn.special === 'ashin') {
+                cls = 'bg-[#FFF0F3] text-[#BE123C] hover:bg-[#FFE4E6]';
+              } else if (btn.special === 'itinerary') {
+                cls = 'bg-[#FEFCE8] text-[#854D0E] hover:bg-[#FEF08A]';
+              }
+              return `<button onclick="setFoodFilter('${btn.id}')" class="px-3.5 py-1.5 rounded-full border-2 border-[#3D312A] text-xs font-black transition-all cursor-pointer ${cls}">${btn.label}</button>`;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map((food) => {
+              const isStamped = Boolean(state.stampedFoods[food.id]);
+              const isHighlighted = state.highlightedFoodId === food.id;
+              const cardTheme = food.ashinPick
+                ? 'bg-gradient-to-br from-[#FFF0F5] via-white to-[#FFF5F7] shadow-[5px_5px_0px_#FF3B6B]'
+                : food.inItinerary
+                ? 'bg-gradient-to-br from-[#FEFCE8] via-white to-[#FFFDF6] shadow-[4px_4px_0px_#F59E0B]'
+                : 'bg-white shadow-[3px_3px_0px_#D6C7B2]';
+
+              return `
+                <div id="food-card-${food.id}" class="relative rounded-3xl border-2 border-[#3D312A] p-4 sm:p-5 transition-all ${cardTheme} ${isHighlighted ? 'ring-4 ring-[#FF6B8B]' : ''}">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-[#3D312A] text-white text-[11px] font-black">${food.area}</span>
+                      ${food.ashinPick ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FF3B6B] text-white text-xs font-black border border-[#3D312A] shadow-[2px_2px_0px_#3D312A] flex items-center gap-1">🔥 在地人達之友阿信推薦!!</span>` : ''}
+                      ${food.inItinerary ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FDE047] text-[#3D312A] text-xs font-black border border-[#3D312A] flex items-center gap-1">★ 行程安排：${escapeHtml(food.inItinerary)}</span>` : ''}
+                    </div>
+                    <button onclick="toggleFoodStamp('${food.id}')" class="p-2 rounded-full border-2 border-[#3D312A] transition cursor-pointer ${
+                      isStamped ? 'bg-[#FF6B8B] text-white' : 'bg-white text-[#8C7A6B] hover:text-[#FF6B8B]'
+                    }" title="標記想吃 / 已吃過">
+                      <i data-lucide="heart" class="w-4 h-4 ${isStamped ? 'fill-white' : ''}"></i>
+                    </button>
+                  </div>
+
+                  <div class="flex items-start gap-3.5">
+                    ${getFoodSvg(food.iconType)}
+                    <div class="flex-1 min-w-0">
+                      <h3 class="font-black text-lg text-[#3D312A] leading-tight">${escapeHtml(food.name)}</h3>
+                      <p class="text-xs font-bold text-[#6B5B4E] mt-0.5 flex items-center gap-1">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#E11D48] shrink-0"></i>
+                        <span class="truncate">${escapeHtml(food.address)}</span>
+                      </p>
+
+                      <div class="mt-2.5 space-y-1.5 text-xs">
+                        <div class="bg-white/80 px-2.5 py-1.5 rounded-xl border border-[#E8DCC8]">
+                          <span class="font-black text-[#D97706]">必推美食：</span>
+                          <span class="font-bold text-[#3D312A]">${escapeHtml(food.recommend)}</span>
+                        </div>
+                        <div class="flex items-start gap-1">
+                          <span class="font-black text-[#6B5B4E] shrink-0">⏰ 營業：</span>
+                          <span class="${food.hours.includes('待確認') ? 'text-[#DC2626] font-bold' : 'text-[#4B3F35] font-medium'}">${escapeHtml(food.hours)}</span>
+                        </div>
+                        <div class="flex items-start gap-1">
+                          <span class="font-black text-[#6B5B4E] shrink-0">💰 價位：</span>
+                          <span class="${food.price.includes('待確認') ? 'text-[#DC2626] font-bold' : 'text-[#15803D] font-bold'}">${escapeHtml(food.price)}</span>
+                        </div>
+                      </div>
+
+                      ${food.note ? `<p class="mt-2 text-[11px] font-bold text-[#8C7A6B] bg-[#FFFDF6] px-2.5 py-1 rounded-lg border border-dashed border-[#D6C7B2]">💡 ${escapeHtml(food.note)}</p>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="mt-3 pt-2.5 border-t border-[#F3E8D8] flex justify-end">
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${food.name} ${food.area}`)}" target="_blank" rel="noreferrer" class="text-xs font-black text-[#0284C7] hover:underline flex items-center gap-1">
+                      在 Google 地圖查看 <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. 費用（固定費用分攤表 + 現場記帳本）
+    function renderBudget() {
+      const totalExtra = state.extraExpenses.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      return `
+        <div class="space-y-6">
+          <h2 class="text-2xl font-black flex items-center gap-2">
+            <i data-lucide="wallet" class="w-7 h-7 text-[#22C55E]"></i> 旅遊費用分攤表 & 家族記帳本
+          </h2>
+
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#22C55E] p-5 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-black text-lg">🧾 固定費用分攤明細（新台幣 NT$）</h3>
+              <span class="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-black">住宿總額 $11,768.56（三人房 × 2）</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm sm:text-base border-collapse min-w-[440px]">
+                <thead>
+                  <tr class="bg-[#DCFCE7] border-y-2 border-[#3D312A]">
+                    <th class="py-3 px-3 text-left font-black">費用項目</th>
+                    <th class="py-3 px-3 text-left font-black">明細說明</th>
+                    <th class="py-3 px-3 text-right font-black text-[#E11D48]">媽媽</th>
+                    <th class="py-3 px-3 text-right font-black text-[#0284C7]">姊姊</th>
+                    <th class="py-3 px-3 text-right font-black text-[#9333EA]">老婆</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E8DCC8]">
+                  <tr>
+                    <td class="py-3 px-3 font-black" rowspan="2">🚂 火車票</td>
+                    <td class="py-3 px-3 font-bold">松山 → 大甲</td>
+                    <td class="py-3 px-3 text-right font-bold">240</td>
+                    <td class="py-3 px-3 text-right font-bold">480</td>
+                    <td class="py-3 px-3 text-right font-bold">480</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold">大甲 → 松山</td>
+                    <td class="py-3 px-3 text-right font-bold">240</td>
+                    <td class="py-3 px-3 text-right font-bold">480</td>
+                    <td class="py-3 px-3 text-right font-bold">480</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-black">🏨 住宿費</td>
+                    <td class="py-3 px-3 font-bold">
+                      (2晚)
+                      <span class="block text-xs text-[#6B5B4E]">總計 11,768.56 ÷ 4</span>
+                    </td>
+                    <td class="py-3 px-3 text-right font-bold">2,942</td>
+                    <td class="py-3 px-3 text-right font-bold">2,942</td>
+                    <td class="py-3 px-3 text-right font-bold">2,942</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="bg-[#FEF9C3] border-t-2 border-[#3D312A] text-base sm:text-lg">
+                    <td colspan="2" class="py-3.5 px-3 font-black">Total 合計</td>
+                    <td class="py-3.5 px-3 text-right font-black text-[#E11D48]">3,422</td>
+                    <td class="py-3.5 px-3 text-right font-black text-[#0284C7]">3,902</td>
+                    <td class="py-3.5 px-3 text-right font-black text-[#9333EA]">3,902</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <p class="mt-3 text-xs font-medium text-[#6B5B4E]">
+              💡 備註：113 次自強號大甲→清水越站補票、Day 1 130 次自強號、海線區間車、公車及三日餐費伴手禮為現場支出，可使用下方「旅途記帳本」即時記錄！
+            </p>
+          </section>
+
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] shadow-[5px_5px_0px_#38BDF8] p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-black text-lg flex items-center gap-2">
+                  <i data-lucide="cloud" class="w-5 h-5 text-[#0284C7]"></i> 旅途現場記帳本（同步儲存）
+                </h3>
+                <p class="text-xs text-[#6B5B4E]">紀錄補票、餐費、慶生晚餐或公費支出，隨時掌握花費！</p>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-2xl bg-[#F0F9FF] border-2 border-[#3D312A] font-black text-sm text-[#0284C7]">
+                現場累計：NT$ ${totalExtra.toLocaleString()}
+              </div>
+            </div>
+
+            <form onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-[#FFFDF6] p-3.5 rounded-2xl border-2 border-dashed border-[#D6C7B2]">
+              <input id="exp-title" type="text" placeholder="消費項目（例：阿財米糕午餐）" class="sm:col-span-5 px-3 py-2 rounded-xl border-2 border-[#3D312A] text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#38BDF8]" />
+              <input id="exp-amount" type="number" min="1" placeholder="金額 (NT$)" class="sm:col-span-3 px-3 py-2 rounded-xl border-2 border-[#3D312A] text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#38BDF8]" />
+              <select id="exp-payer" class="sm:col-span-2 px-3 py-2 rounded-xl border-2 border-[#3D312A] text-sm font-bold bg-white">
+                <option value="大家公費">大家公費</option>
+                <option value="媽媽">媽媽</option>
+                <option value="姊姊">姊姊</option>
+                <option value="老婆">老婆</option>
+                <option value="其他成員">其他成員</option>
+              </select>
+              <button type="submit" class="sm:col-span-2 px-4 py-2 rounded-xl bg-[#22C55E] text-white border-2 border-[#3D312A] font-black text-sm flex items-center justify-center gap-1 hover:brightness-95 cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i> 新增
+              </button>
+            </form>
+
+            ${state.extraExpenses.length === 0 ? `
+              <div class="text-center py-8 text-xs font-bold text-[#8C7A6B]">目前還沒有現場消費紀錄，出發後可以隨時記上一筆喔！📝</div>
+            ` : `
+              <div class="space-y-2">
+                ${state.extraExpenses.map((exp) => `
+                  <div class="flex items-center justify-between p-3 rounded-2xl bg-[#FFFDF6] border-2 border-[#E8DCC8] gap-2">
+                    <div class="min-w-0">
+                      <span class="px-2 py-0.5 rounded-lg bg-[#E0F2FE] text-[#0369A1] text-[11px] font-black mr-2">${escapeHtml(exp.payer)}</span>
+                      <span class="font-black text-sm break-all">${escapeHtml(exp.title)}</span>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="font-black text-base text-[#15803D]">NT$ ${Number(exp.amount).toLocaleString()}</span>
+                      <button onclick="handleDeleteExpense('${escapeHtml(exp.id)}')" class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEE2E2] cursor-pointer" title="刪除">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    // 8. 行李清單 & 家族備忘錄
+    function renderPacking() {
+      const prog = getPackingProgress();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-2xl font-black flex items-center gap-2">
+              <i data-lucide="check-square" class="w-7 h-7 text-[#F97316]"></i> 行李打包清單 & 家族備忘錄
+            </h2>
+            <span class="px-3.5 py-1.5 rounded-full bg-[#FFEDD5] border-2 border-[#3D312A] text-xs font-black text-[#C2410C]">
+              打包進度：${prog.done} / ${prog.total} (${prog.percent}%)
+            </span>
+          </div>
+
+          <div class="w-full h-4 bg-white rounded-full border-2 border-[#3D312A] overflow-hidden">
+            <div class="h-full bg-[#22C55E] transition-all duration-300" style="width:${prog.percent}%"></div>
+          </div>
+
+          <section class="bg-[#FFFBEB] rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#F59E0B]">
+            <h3 class="font-black text-base text-[#B45309] mb-3">📌 出發前最後確認（待確認事項）</h3>
+            <div class="space-y-2">
+              ${PRE_TRIP_CHECKS.map((item) => {
+                const done = Boolean(state.checkedItems[item.id]);
+                return `
+                  <div onclick="toggleCheckItem('${item.id}')" class="cursor-pointer flex items-start gap-3 p-3 rounded-2xl border-2 border-[#3D312A] transition ${
+                    done ? 'bg-[#DCFCE7] line-through text-[#6B5B4E]' : 'bg-white'
+                  }">
+                    <div class="w-5 h-5 rounded-md border-2 border-[#3D312A] flex items-center justify-center shrink-0 mt-0.5 ${done ? 'bg-[#22C55E] text-white' : 'bg-white'}">
+                      ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold">${escapeHtml(item.text)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="bg-white rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#F97316]">
+            <h3 class="font-black text-base mb-3">🎒 20 項必備行李清單（勾選自動保存）</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${PACKING_ITEMS.map((item) => {
+                const done = Boolean(state.checkedItems[item.id]);
+                return `
+                  <div onclick="toggleCheckItem('${item.id}')" class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl border-2 transition ${
+                    done ? 'bg-[#F0FDF4] border-[#22C55E] text-[#6B5B4E] line-through' : 'bg-[#FFFDF6] border-[#3D312A] hover:bg-[#FFF5E4]'
+                  }">
+                    <div class="w-5 h-5 rounded-md border-2 border-[#3D312A] flex items-center justify-center shrink-0 ${done ? 'bg-[#22C55E] text-white' : 'bg-white'}">
+                      ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#FFEDD5] text-[#C2410C] mr-1.5 inline-block">${item.category}</span>
+                      <span class="text-xs sm:text-sm font-bold">${escapeHtml(item.text)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="bg-[#FFF0F3] rounded-3xl border-2 border-[#3D312A] p-5 shadow-[4px_4px_0px_#FF6B8B]">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-black text-base text-[#BE123C] flex items-center gap-1.5">
+                <i data-lucide="gift" class="w-5 h-5"></i> 家族備忘錄（慶生餐廳討論 / 隨手記）
+              </h3>
+              <button onclick="saveMemoBtn()" class="px-3.5 py-1.5 rounded-xl bg-[#FF6B8B] text-white border-2 border-[#3D312A] text-xs font-black hover:brightness-95 cursor-pointer">
+                儲存備忘錄
+              </button>
+            </div>
+            <textarea id="family-memo-input" rows="4" onblur="saveMemoBlur()" class="w-full p-3.5 rounded-2xl border-2 border-[#3D312A] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF6B8B]">${escapeHtml(state.familyMemo)}</textarea>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. 主渲染器與全域互動函式
+    // =========================================================================
+    function renderCurrentTab() {
+      renderNavs();
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      switch (state.activeTab) {
+        case 'home':
+          main.innerHTML = renderHome();
+          bindHeroTouchSwipe();
+          startHeroAutoplay();
+          break;
+        case 'trains':
+          stopHeroAutoplay();
+          main.innerHTML = renderTrains();
+          break;
+        case 'hotel':
+          stopHeroAutoplay();
+          main.innerHTML = renderHotel();
+          break;
+        case 'itinerary':
+          stopHeroAutoplay();
+          main.innerHTML = renderItinerary();
+          break;
+        case 'weather':
+          stopHeroAutoplay();
+          main.innerHTML = renderWeather();
+          break;
+        case 'food':
+          stopHeroAutoplay();
+          main.innerHTML = renderFood();
+          break;
+        case 'budget':
+          stopHeroAutoplay();
+          main.innerHTML = renderBudget();
+          break;
+        case 'packing':
+          stopHeroAutoplay();
+          main.innerHTML = renderPacking();
+          break;
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // 掛載互動事件至 window 供 HTML onclick 呼叫
+    window.switchTab = (tabId) => {
+      state.activeTab = tabId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCurrentTab();
+      if (tabId === 'weather' && Object.keys(state.weatherData).length === 0) {
+        fetchWeather();
+      }
+    };
+
+    window.setHeroSlide = (idx) => {
+      state.heroIndex = idx;
+      updateHeroSlideDom();
+    };
+    window.nextHeroSlide = () => {
+      state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length;
+      updateHeroSlideDom();
+    };
+    window.prevHeroSlide = () => {
+      state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+      updateHeroSlideDom();
+    };
+    window.setHeroPaused = (paused) => {
+      state.heroPaused = paused;
+    };
+
+    window.goDayFromHome = (dayKey) => {
+      state.activeDay = dayKey;
+      const first = ITINERARY_DATA[dayKey]?.items?.[0];
+      if (first) {
+        state.selectedMapQuery = first.locationQuery;
+        state.selectedMapTitle = first.title;
+      }
+      window.switchTab('itinerary');
+    };
+
+    window.switchDay = (dayKey) => {
+      state.activeDay = dayKey;
+      const first = ITINERARY_DATA[dayKey]?.items?.[0];
+      if (first) {
+        state.selectedMapQuery = first.locationQuery;
+        state.selectedMapTitle = first.title;
+      }
+      renderCurrentTab();
+    };
+
+    window.selectItinerarySpot = (itemId) => {
+      const item = ITINERARY_DATA[state.activeDay]?.items?.find((x) => x.id === itemId);
+      if (!item) return;
+      state.selectedMapQuery = item.locationQuery;
+      state.selectedMapTitle = item.title;
+      renderCurrentTab();
+    };
+
+    window.selectBusStop = (stopId) => {
+      state.selectedBusStopId = stopId;
+      renderCurrentTab();
+    };
+
+    window.selectTrainSegment = (segId) => {
+      state.trainSegmentTab = segId;
+      renderCurrentTab();
+    };
+
+    window.setFoodFilter = (filterId) => {
+      state.foodFilter = filterId;
+      state.highlightedFoodId = null;
+      renderCurrentTab();
+    };
+
+    window.jumpToFood = (foodId) => {
+      state.activeTab = 'food';
+      state.foodFilter = 'ALL';
+      state.highlightedFoodId = foodId;
+      renderCurrentTab();
+      setTimeout(() => {
+        const el = document.getElementById(`food-card-${foodId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    };
+
+    window.toggleFoodStamp = (foodId) => {
+      const next = { ...state.stampedFoods, [foodId]: !state.stampedFoods[foodId] };
+      saveSharedState({ stampedFoods: next });
+      renderCurrentTab();
+      showToast(next[foodId] ? '已蓋上美食印章！' : '已取消美食印章');
+    };
+
+    window.toggleCheckItem = (itemId) => {
+      const next = { ...state.checkedItems, [itemId]: !state.checkedItems[itemId] };
+      saveSharedState({ checkedItems: next });
+      renderCurrentTab();
+    };
+
+    window.saveMemoBlur = () => {
+      const el = document.getElementById('family-memo-input');
+      if (el) saveSharedState({ familyMemo: el.value });
+    };
+
+    window.saveMemoBtn = () => {
+      const el = document.getElementById('family-memo-input');
+      if (el) saveSharedState({ familyMemo: el.value });
+      showToast('備忘錄已儲存！');
+    };
+
+    window.refreshWeather = () => {
+      fetchWeather();
+    };
+
+    window.handleAddExpense = async (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById('exp-title');
+      const amountEl = document.getElementById('exp-amount');
+      const payerEl = document.getElementById('exp-payer');
+      const title = (titleEl?.value || '').trim();
+      const amount = Number(amountEl?.value);
+      const payer = payerEl?.value || '大家公費';
+
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast('請輸入正確的消費項目與金額喔！');
+        return;
+      }
+
+      const newItem = { title, amount, payer, createdAt: Date.now() };
+      if (titleEl) titleEl.value = '';
+      if (amountEl) amountEl.value = '';
+
+      if (state.user && db && firebaseFns) {
+        try {
+          const { addDoc, collection } = firebaseFns;
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'extraExpenses'), newItem);
+          showToast('已記帳並同步至雲端！');
+        } catch (err) {
+          console.error('新增記帳失敗:', err);
+          showToast('新增失敗，請稍後再試');
         }
+      } else {
+        state.extraExpenses = [{ id: `local-${Date.now()}`, ...newItem }, ...state.extraExpenses];
+        persistLocalState();
+        renderCurrentTab();
+        showToast('已新增至記帳列表！');
+      }
+    };
 
-        // 遊戲狀態與DOM參考
-        const gameState = {
-            currentPlayer: 1, 
-            players: {
-                1: { name: "指揮官", coins: 50, ore: 0, energy: 0, bases: 0, shield: 0 },
-                2: { name: "小探險家", coins: 50, ore: 0, energy: 0, bases: 0, shield: 0 }
-            },
-            targetBases: 10,
-            pendingAction: null,
-            currentAction: null,
-            currentDifficulty: null,
-            currentProblem: null
-        };
-
-        const els = {
-            actionBtnsContainer: document.getElementById('action-buttons-container'),
-            difficultySection: document.getElementById('difficulty-selection'),
-            problemArea: document.getElementById('problem-area'),
-            problemTitle: document.getElementById('problem-title'),
-            problemText: document.getElementById('problem-text'),
-            problemCategory: document.getElementById('problem-category'),
-            problemInputs: document.getElementById('problem-inputs'),
-            submitBtn: document.getElementById('submit-btn'),
-            feedbackMsg: document.getElementById('feedback-msg'),
-            endTurnContainer: document.getElementById('end-turn-container'),
-            logArea: document.getElementById('game-log')
-        };
-
-        function updateUI() {
-            for (let i = 1; i <= 2; i++) {
-                document.getElementById(`p${i}-coins`).textContent = gameState.players[i].coins;
-                document.getElementById(`p${i}-ore`).textContent = gameState.players[i].ore;
-                document.getElementById(`p${i}-energy`).textContent = gameState.players[i].energy;
-                document.getElementById(`p${i}-bases`).textContent = gameState.players[i].bases;
-                document.getElementById(`p${i}-shield`).textContent = gameState.players[i].shield;
-            }
-            // 標示當前玩家
-            document.getElementById('panel-p1').style.opacity = gameState.currentPlayer === 1 ? '1' : '0.5';
-            document.getElementById('panel-p1').style.transform = gameState.currentPlayer === 1 ? 'scale(1.02)' : 'scale(1)';
-            document.getElementById('panel-p2').style.opacity = gameState.currentPlayer === 2 ? '1' : '0.5';
-            document.getElementById('panel-p2').style.transform = gameState.currentPlayer === 2 ? 'scale(1.02)' : 'scale(1)';
+    window.handleDeleteExpense = async (id) => {
+      if (state.user && db && firebaseFns && !id.startsWith('local-')) {
+        try {
+          const { deleteDoc, doc } = firebaseFns;
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'extraExpenses', id));
+          showToast('已刪除該筆消費');
+        } catch (err) {
+          console.error('刪除記帳失敗:', err);
         }
+      } else {
+        state.extraExpenses = state.extraExpenses.filter((x) => x.id !== id);
+        persistLocalState();
+        renderCurrentTab();
+        showToast('已刪除該筆消費');
+      }
+    };
 
-        function log(msg, type = 'normal') {
-            const p = document.createElement('p');
-            p.className = 'mb-1 pb-1 border-b border-gray-700/50';
-            
-            let icon = ''; let color = 'text-gray-300';
-            if(type === 'p1') { icon = '<i class="fas fa-user text-blue-400"></i> '; color = 'text-blue-300'; }
-            if(type === 'p2') { icon = '<i class="fas fa-child text-pink-400"></i> '; color = 'text-pink-300'; }
-            if(type === 'success') { icon = '<i class="fas fa-check text-green-400"></i> '; color = 'text-green-300'; }
-            if(type === 'warning') { icon = '<i class="fas fa-exclamation-triangle text-yellow-400"></i> '; color = 'text-yellow-300'; }
-            if(type === 'error') { icon = '<i class="fas fa-times text-red-400"></i> '; color = 'text-red-300'; }
-
-            p.innerHTML = `<span class="${color}">${icon}${msg}</span>`;
-            els.logArea.appendChild(p);
-            els.logArea.scrollTop = els.logArea.scrollHeight;
-        }
-
-        function showAlert(title, text) {
-            document.getElementById('alert-title').innerHTML = title;
-            document.getElementById('alert-text').innerHTML = text;
-            document.getElementById('alert-modal').classList.remove('hidden');
-        }
-
-        function closeAlert() {
-            document.getElementById('alert-modal').classList.add('hidden');
-            checkWinCondition();
-        }
-
-        function getActionName(type) {
-            const map = { 'collect': '探索收集', 'shop': '星際商店', 'build': '建造基地', 'chance': '命運機率' };
-            return map[type];
-        }
-
-        const ProblemGen = {
-            rand: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
-            gcd: (a, b) => b === 0 ? a : ProblemGen.gcd(b, a % b),
-            lcm: (a, b) => (a * b) / ProblemGen.gcd(a, b),
-            
-            collect: (difficulty) => {
-                let a, b, ans, type, text;
-                if (difficulty === 'easy') {
-                    a = ProblemGen.rand(4, 12); b = ProblemGen.rand(4, 12);
-                } else {
-                    a = ProblemGen.rand(12, 36); b = ProblemGen.rand(12, 36);
-                }
-                while(a === b) b = ProblemGen.rand(a-5, a+5);
-
-                if (Math.random() > 0.5) {
-                    type = "最大公因數"; ans = ProblemGen.gcd(a, b);
-                    text = `尋找星辰共鳴！請計算 <strong>${a}</strong> 和 <strong>${b}</strong> 的<span class="text-yellow-300 font-bold">最大公因數</span>：`;
-                } else {
-                    type = "最小公倍數"; ans = ProblemGen.lcm(a, b);
-                    text = `對齊軌道！請計算 <strong>${a}</strong> 和 <strong>${b}</strong> 的<span class="text-cyan-300 font-bold">最小公倍數</span>：`;
-                }
-
-                const resource = ProblemGen.rand(0, 1) === 0 ? 'ore' : 'energy';
-                return { text, answer: ans.toString(), type: 'input', onSuccess: () => {
-                    const p = gameState.players[gameState.currentPlayer];
-                    let reward = difficulty === 'hard' ? ProblemGen.rand(2, 4) : 1;
-                    let msg = `獲得了 ${reward} 個 ${resource === 'ore' ? '礦石' : '能源'}。`;
-                    
-                    if (difficulty === 'hard' && Math.random() < 0.35) {
-                        p.shield++; msg += `<br><span class="text-cyan-400 font-bold mt-2 block"><i class="fas fa-shield-alt"></i> 獲得 1 個星際護盾！</span>`;
-                    }
-                    if (gameState.currentPlayer === 2 && Math.random() < 0.25) {
-                        reward *= 2; msg += `<br><span class="text-pink-400 font-bold mt-2 block">小探險家技能觸發！資源雙倍！</span>`;
-                    }
-                    p[resource] += reward;
-                    showAlert("採集成功", msg);
-                    log(`${p.name} 採集成功。${difficulty==='hard'?'[困難]':''}`, gameState.currentPlayer === 1 ? 'p1' : 'p2');
-                }};
-            },
-
-            shop: (difficulty) => {
-                let text, ans;
-                const isFraction = Math.random() > 0.5;
-                const rewardCoins = difficulty === 'hard' ? ProblemGen.rand(30, 50) : ProblemGen.rand(10, 20);
-
-                if (isFraction) {
-                    let a, b, c, d;
-                    b = ProblemGen.rand(3, 8); a = ProblemGen.rand(1, b-1);
-                    d = ProblemGen.rand(3, 8); c = ProblemGen.rand(1, d-1);
-                    let num = a * d, den = b * c;
-                    let com = ProblemGen.gcd(num, den);
-                    num /= com; den /= com;
-                    ans = den === 1 ? `${num}` : `${num}/${den}`;
-                    text = `星際商人謎題：<br>貨物重 <strong>${a}/${b}</strong> 噸，每 <strong>${c}/${d}</strong> 噸裝一箱，可以裝滿幾箱？<br><span class="text-sm text-gray-400">(請化為最簡分數如 3/2 或整數)</span>`;
-                } else {
-                    let divisor = difficulty === 'easy' ? (ProblemGen.rand(2, 9)/10) : (ProblemGen.rand(11, 99)/10);
-                    let result = ProblemGen.rand(2, 15);
-                    let dividend = parseFloat((divisor * result).toFixed(2));
-                    ans = result.toString();
-                    text = `星際商人謎題：<br>總價 <strong>${dividend}</strong> 萬星幣的商品，單價是 <strong>${divisor}</strong> 萬，請問有幾個？`;
-                }
-
-                return { text, answer: ans, type: 'input_text', onSuccess: () => {
-                    const p = gameState.players[gameState.currentPlayer];
-                    p.coins += rewardCoins;
-                    let msg = `商人支付了 ${rewardCoins} 星幣。`;
-                    if (difficulty === 'hard' && Math.random() < 0.35) {
-                        p.shield++; msg += `<br><span class="text-cyan-400 font-bold mt-2 block"><i class="fas fa-shield-alt"></i> 商人贈送 1 個護盾！</span>`;
-                    }
-                    showAlert("交易成功", msg);
-                    log(`${p.name} 交易獲得 ${rewardCoins} 星幣。`, gameState.currentPlayer === 1 ? 'p1' : 'p2');
-                }};
-            },
-
-            build: (difficulty) => {
-                let r = difficulty === 'easy' ? ProblemGen.rand(2, 5) : ProblemGen.rand(6, 12);
-                let isArea = Math.random() > 0.5;
-                let ans = isArea ? parseFloat((r * r * 3.14).toFixed(2)).toString() : parseFloat((r * 2 * 3.14).toFixed(2)).toString();
-                let text = isArea ? 
-                    `設計防護罩！半徑 <strong>${r}</strong>。<br>請計算<span class="text-yellow-300 font-bold">面積</span>？ (圓周率用 3.14)` : 
-                    `建設外牆！半徑 <strong>${r}</strong>。<br>請計算<span class="text-cyan-300 font-bold">圓周長</span>？ (圓周率用 3.14)`;
-
-                return { text, answer: ans, type: 'input', onSuccess: () => {
-                    const p = gameState.players[gameState.currentPlayer];
-                    let oreCost = 3, engCost = 2;
-                    if (gameState.currentPlayer === 1) { oreCost = 2; engCost = 2; } // P1減免
-                    if (p.ore >= oreCost && p.energy >= engCost) {
-                        p.ore -= oreCost; p.energy -= engCost;
-                        let buildAmount = difficulty === 'hard' ? 2 : 1;
-                        p.bases += buildAmount; p.coins += 10 * buildAmount;
-                        showAlert("建造成功！", `花費資源建立了 ${buildAmount} 座基地！`);
-                        log(`${p.name} 蓋了 ${buildAmount} 座基地。`, gameState.currentPlayer === 1 ? 'p1' : 'p2');
-                    } else {
-                        p.coins += 5;
-                        showAlert("資源不足", `需要 ${oreCost}礦石 ${engCost}能源。獲得安慰獎 5 星幣。`);
-                        log(`${p.name} 資源不足以建造基地。`, 'warning');
-                    }
-                }};
-            },
-
-            chance: (difficulty) => {
-                let a = difficulty === 'easy' ? ProblemGen.rand(2, 10) : ProblemGen.rand(15, 50);
-                let b = difficulty === 'easy' ? ProblemGen.rand(2, 10) : ProblemGen.rand(15, 50);
-                let com = ProblemGen.gcd(a, b);
-                let ans = `${a/com}:${b/com}`;
-                let text = `解密座標！訊號強度為 <strong>${a}</strong> 和 <strong>${b}</strong>。<br>請寫出它們的<span class="text-purple-300 font-bold">最簡整數比</span> (格式 A:B)：`;
-
-                return { text, answer: ans, type: 'input_text', onSuccess: () => {
-                    const p = gameState.players[gameState.currentPlayer];
-                    if (Math.random() < (difficulty === 'hard' ? 0.4 : 0.6)) {
-                        let bonus = difficulty === 'hard' ? ProblemGen.rand(30, 60) : ProblemGen.rand(15, 30);
-                        p.coins += bonus;
-                        showAlert("座標解密成功！", `發現古代遺跡，找到 ${bonus} 星幣！`);
-                        log(`${p.name} 獲得 ${bonus} 星幣。`, 'success');
-                    } else {
-                        if (p.shield > 0) {
-                            p.shield--; SoundFX.playDanger();
-                            showAlert("遭遇太空海盜！", `<span class="text-cyan-400"><i class="fas fa-shield-alt"></i> 護盾啟動！抵禦了攻擊。</span>`);
-                            log(`${p.name} 消耗護盾抵擋危險。`, 'success');
-                        } else {
-                            let loss = difficulty === 'hard' ? 2 : 1;
-                            p.energy = Math.max(0, p.energy - loss);
-                            SoundFX.playDanger(); VFX.screenShake();
-                            showAlert("遭遇隕石流！", `防護不及！損失了 ${loss} 點能源。`);
-                            log(`${p.name} 遭遇隕石，損失 ${loss} 能源。`, 'warning');
-                        }
-                    }
-                }};
-            }
-        };
-
-        async function prepareAction(actionType) {
-            await SoundFX.init();
-            SoundFX.playAction();
-            gameState.pendingAction = actionType;
-            els.actionBtnsContainer.classList.add('hidden');
-            els.difficultySection.classList.remove('hidden');
-        }
-
-        function cancelAction() {
-            gameState.pendingAction = null;
-            els.actionBtnsContainer.classList.remove('hidden');
-            els.difficultySection.classList.add('hidden');
-        }
-
-        function confirmAction(difficulty) {
-            SoundFX.playAction();
-            gameState.currentAction = gameState.pendingAction;
-            gameState.currentDifficulty = difficulty;
-            els.difficultySection.classList.add('hidden');
-            
-            triggerAction(gameState.currentAction, difficulty);
-        }
-
-        function triggerAction(actionType, difficulty) {
-            els.problemArea.classList.remove('hidden');
-            els.feedbackMsg.textContent = '';
-            els.submitBtn.classList.remove('hidden');
-
-            const diffStr = difficulty === 'hard' ? '(困難)' : '(簡單)';
-            gameState.currentProblem = ProblemGen[actionType](difficulty);
-            
-            let diffColor = difficulty === 'hard' ? 'text-red-400' : 'text-green-400';
-            els.problemTitle.innerHTML = `<i class="fas fa-satellite-dish mr-2 animate-pulse"></i> 接收到通訊... <span class="text-sm ${diffColor}">${diffStr}</span>`;
-            els.problemText.innerHTML = gameState.currentProblem.text;
-            
-            let categoryText = "", categoryColor = "";
-            if(actionType === 'collect') { categoryText = "因數與倍數"; categoryColor = "bg-purple-800 text-purple-100"; }
-            if(actionType === 'shop') { categoryText = "分數/小數除法"; categoryColor = "bg-yellow-800 text-yellow-100"; }
-            if(actionType === 'build') { categoryText = "圓周長與面積"; categoryColor = "bg-green-800 text-green-100"; }
-            if(actionType === 'chance') { categoryText = "比與比值"; categoryColor = "bg-red-800 text-red-100"; }
-            
-            els.problemCategory.className = `text-xs px-2 py-1 rounded ${categoryColor}`;
-            els.problemCategory.textContent = categoryText;
-
-            els.problemInputs.innerHTML = '';
-            if (gameState.currentProblem.type === 'input') {
-                els.problemInputs.innerHTML = `<input type="number" step="any" id="user-answer" class="text-black text-2xl font-bold w-40 p-3 rounded text-center outline-none focus:ring-4 focus:ring-blue-500" placeholder="輸入數字" autocomplete="off">`;
-            } else {
-                els.problemInputs.innerHTML = `<input type="text" id="user-answer" class="text-black text-2xl font-bold w-40 p-3 rounded text-center outline-none focus:ring-4 focus:ring-blue-500" placeholder="輸入答案" autocomplete="off">`;
-            }
-            // Auto focus
-            setTimeout(() => document.getElementById('user-answer')?.focus(), 100);
-        }
-
-        function checkAnswer() {
-            if (!gameState.currentProblem) return;
-
-            let userAnswer = document.getElementById('user-answer').value.trim();
-            userAnswer = userAnswer.replace('：', ':'); // 處理中文冒號
-
-            if (userAnswer === "") return;
-
-            els.submitBtn.classList.add('hidden'); 
-            
-            if (userAnswer === gameState.currentProblem.answer) {
-                SoundFX.playSuccess();
-                VFX.flash('rgba(0, 255, 100, 0.2)', 500);
-                els.feedbackMsg.innerHTML = `<i class="fas fa-check-circle"></i> 計算正確！`;
-                els.feedbackMsg.className = "text-xl font-bold text-green-400 animate-pulse";
-                
-                setTimeout(() => {
-                    gameState.currentProblem.onSuccess();
-                    updateUI();
-                    els.problemArea.classList.add('hidden');
-                    els.endTurnContainer.classList.remove('hidden');
-                }, 1500);
-
-            } else {
-                SoundFX.playError();
-                VFX.flash('rgba(255, 0, 0, 0.2)', 300);
-                els.feedbackMsg.innerHTML = `<i class="fas fa-times-circle"></i> 系統錯誤，請重試！ (答案: ${gameState.currentProblem.answer})`;
-                els.feedbackMsg.className = "text-lg font-bold text-red-400";
-                
-                els.submitBtn.classList.remove('hidden');
-                setTimeout(() => {
-                    const input = document.getElementById('user-answer');
-                    if(input) { input.value = ''; input.focus(); }
-                }, 1500);
-            }
-        }
-
-        function checkWinCondition() {
-            if (gameState.players[1].bases >= gameState.targetBases) {
-                showGameOver(gameState.players[1].name);
-            } else if (gameState.players[2].bases >= gameState.targetBases) {
-                showGameOver(gameState.players[2].name);
-            }
-        }
-        
-        function showGameOver(winnerName) {
-            document.getElementById('winner-text').textContent = `${winnerName} 率先完成 ${gameState.targetBases} 座基地！`;
-            document.getElementById('game-over-modal').classList.remove('hidden');
-        }
-
-        function endTurn() {
-            SoundFX.playAction();
-            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
-            
-            els.actionBtnsContainer.classList.remove('hidden');
-            els.endTurnContainer.classList.add('hidden');
-            
-            gameState.currentProblem = null;
-            gameState.pendingAction = null;
-            gameState.currentAction = null;
-            
-            updateUI();
-            log(`--- 換人行動 ---`, 'normal');
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        window.onload = () => {
-            initCanvasBackground();
-            document.body.addEventListener('click', async () => { await SoundFX.init(); }, { once: true });
-            
-            // 允許按 Enter 提交答案
-            document.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter' && !els.problemArea.classList.contains('hidden') && !els.submitBtn.classList.contains('hidden')) {
-                    checkAnswer();
-                }
-            });
-
-            updateUI();
-            log('遊戲初始化完成，等待下達指令。', 'success');
-        };
-
-    </script>
+    // 頁面初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentTab();
+      initFirebase();
+    });
+  </script>
 </body>
 </html>
