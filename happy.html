@@ -146,7 +146,7 @@
     <header class="header-gradient shadow-lg pb-16 pt-6 px-6 sm:px-10 mb-8 rounded-b-3xl">
         <div class="max-w-7xl mx-auto mb-4 flex flex-col md:flex-row justify-between items-center text-green-100 text-sm font-medium border-b border-white/20 pb-3">
             <div><i class="fa-regular fa-calendar mr-1"></i> 今日日期: <span id="current-system-date"></span></div>
-            <div class="opacity-80 mt-1 md:mt-0"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 報表最後更新: 2026-12-29 14:07:10</div>
+            <div class="opacity-80 mt-1 md:mt-0"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 報表最後更新: 2026-12-31 10:33:18</div>
         </div>
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <div>
@@ -174,7 +174,16 @@
         <!-- ================= GENERAL VIEW ================= -->
         <div id="view-general" class="fade-in space-y-8">
             
-            <!-- Detailed Stats Table (Moved to Top) -->
+            <!-- Year Switcher Bar -->
+            <div class="flex flex-wrap justify-center items-center gap-3">
+                <button id="btn-year-2026" class="toggle-btn active shadow-sm" onclick="switchYear('2026')">
+                    <i class="fa-solid fa-flag-checkered"></i> 2026 全年結算版
+                </button>
+                <button id="btn-year-2027" class="toggle-btn inactive shadow-sm" onclick="switchYear('2027')">
+                    <i class="fa-regular fa-calendar-plus"></i> 2027 年度統計
+                </button>
+            </div>
+
             <!-- New Prominent Leave Summary -->
             <div id="prominent-leave-summary" class="glass-card p-8 flex justify-center items-center gap-10 bg-gradient-to-r from-orange-50 to-pink-50 shadow-md">
                 <div id="leave-summary-header" class="flex flex-col md:flex-row gap-12 w-full justify-center"></div>
@@ -183,7 +192,8 @@
             <!-- Detailed Stats Table (Moved to Top) -->
             <div class="glass-card p-0 overflow-hidden">
                 <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-white flex-wrap gap-4">
-                    <h3 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-table-list mr-2 text-primary-green"></i> 每月詳細統計數據</h3>
+                    <h3 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-table-list mr-2 text-primary-green"></i> <span id="stats-table-title">2026 全年結算</span> — 每月詳細統計數據</h3>
+                    <span id="stats-year-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-green-50 text-primary-green border border-green-200">標準總工時: 2,072H</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse stats-table">
@@ -233,7 +243,7 @@
                             </div>
                         </div>
                         <p class="text-gray-600 leading-relaxed">
-                            身為擁有 <strong class="text-primary-orange bg-orange-50 px-1 rounded">30 天特休的資深員工</strong>，狼人進入 9 月中旬總休假天數累積至 <strong class="text-primary-orange bg-orange-50 px-1 rounded">近 20 天</strong>。他不僅善於利用 <strong class="text-primary-orange bg-orange-50 px-1 rounded">零碎時段</strong>，現在更展現了在專案節點間安排 <strong class="text-primary-orange bg-orange-50 px-1 rounded">連續多日休假 (如9/14-9/15)</strong> 進行 <strong class="text-primary-orange bg-orange-50 px-1 rounded">深度充電</strong> 的能力，且依然完全不影響工作進度。這顯示他深諳 <strong class="text-primary-orange bg-orange-50 px-1 rounded">工作與生活的完美平衡</strong>，是個懂得 <strong class="text-primary-orange bg-orange-50 px-1 rounded">提前規劃</strong>、<strong class="text-primary-orange bg-orange-50 px-1 rounded">極度高效率且自律</strong> 的典範。
+                            身為擁有 <strong class="text-primary-orange bg-orange-50 px-1 rounded">30 天特休的資深員工</strong>，狼人 2026 全年結算共休假 <strong class="text-primary-orange bg-orange-50 px-1 rounded">28天2小時（226H，37 筆）</strong>，尚餘 <strong class="text-primary-orange bg-orange-50 px-1 rounded">1天6小時</strong> 額度，並額外承擔 24H 公出任務。他不僅善於配合專案節點安排休假（如 9 月與年底集中消化特休），其餘多數月份皆維持極高出勤穩定度（全年出勤率 <strong class="text-primary-orange bg-orange-50 px-1 rounded">89.1%</strong>），展現了 <strong class="text-primary-orange bg-orange-50 px-1 rounded">提前規劃、收放自如且高效率自律</strong> 的核心戰力典範。
                         </p>
                     </div>
 
@@ -256,7 +266,7 @@
                             </div>
                         </div>
                         <p class="text-gray-600 leading-relaxed">
-                            雖然全年僅有 7 天特休，但爽人目前的請假總量 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">已經飆破 29 天 (嚴重超標且不斷攀升)</strong>！除了安排 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">連續多日的長假</strong>，他近期的請假頻率簡直到了 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">完全把公司當旅館的地步</strong>。這類人格 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">極度我行我素</strong>，傾向於追求 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">無拘無束的生活享受</strong>，即使 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">面臨嚴重的扣薪與懲戒</strong>，也堅持要獲得 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">身心靈的絕對自由</strong>。
+                            雖然全年僅有 7 天特休，但爽人 2026 全年請假總量已正式結算為 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">44天4小時（356H，72 筆），超休達 37天4小時（法定額度 6.4 倍）</strong>！除了 7 月單月分散請假 15 天（51H），12 月更創下單月請假 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">73H（15 天，缺勤近四成）</strong> 的紀錄。全年高達 <strong class="text-[#FF61F8] bg-[#FF61F8]/10 px-1 rounded">39 次零碎短時離崗</strong>，展現極度不可預測的出勤模式，使人力調度與團隊交付面臨高風險考驗。
                         </p>
                     </div>
                 </div>
@@ -267,7 +277,7 @@
                     <!-- Main Bar Chart -->
                     <div class="glass-card p-6 lg:col-span-2">
                         <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
-                            <i class="fa-solid fa-chart-column mr-2 text-primary-green"></i> 每月請假與出勤狀況對比 (2026)
+                            <i class="fa-solid fa-chart-column mr-2 text-primary-green"></i> 每月請假與出勤狀況對比 (<span id="bar-chart-year-label">2026</span>)
                         </h3>
                         <div class="relative h-80 w-full">
                             <canvas id="monthlyChart"></canvas>
@@ -279,7 +289,7 @@
                         <h3 class="text-xl font-bold text-gray-800 mb-2 flex items-center">
                             <i class="fa-solid fa-chart-pie mr-2 text-primary-red"></i> 總請假時數佔比
                         </h3>
-                        <p class="text-sm text-gray-500 mb-4">1月至7月累計</p>
+                        <p class="text-sm text-gray-500 mb-4" id="donut-chart-subtitle">2026 年 1月至12月累計</p>
                         <div class="relative flex-grow flex items-center justify-center">
                             <canvas id="totalLeaveChart"></canvas>
                         </div>
@@ -287,12 +297,12 @@
                             <div class="text-center">
                                 <p class="text-xs text-gray-500 uppercase tracking-wide">狼人總計</p>
                                 <p class="text-xl font-bold text-primary-orange" id="total-leave-wolf">0H</p>
-                                <p class="text-xs text-gray-400 mt-1">特休 30 天</p>
+                                <p class="text-xs text-gray-400 mt-1" id="donut-quota-wolf">特休 30 天</p>
                             </div>
                             <div class="text-center">
                                 <p class="text-xs text-gray-500 uppercase tracking-wide">爽人總計</p>
                                 <p class="text-xl font-bold text-[#FF61F8]" id="total-leave-chill">0H</p>
-                                <p class="text-xs text-gray-400 mt-1">特休 7 天</p>
+                                <p class="text-xs text-gray-400 mt-1" id="donut-quota-chill">特休 7 天</p>
                             </div>
                         </div>
                     </div>
@@ -300,34 +310,38 @@
 
             <!-- Boss's Review Section -->
             <div id="boss-review-section" class="glass-card p-8 mt-8 border-t-4 border-red-500 bg-red-50/20">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
                     <h3 class="text-2xl font-bold text-red-800 flex items-center">
                         <i class="fa-solid fa-gavel mr-3 text-red-600"></i> 老闆的真實考績與用人觀點
                     </h3>
                     <span class="text-xs font-semibold text-red-700 bg-red-100 px-3 py-1 rounded-full self-start md:self-auto">
-                        <i class="fa-solid fa-briefcase mr-1"></i> 人力規劃專業視角（統計截至 2026-12-10）
+                        <i class="fa-solid fa-flag-checkered mr-1"></i> 2026 全年結算版（統計期間：2026-01-01 ～ 2026-12-31）
                     </span>
+                </div>
+                <div id="review-year-notice" class="hidden mb-5 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>目前上方數據切換為 <strong>2027 年度即時統計</strong>；下方考績與用人建議為 <strong>2026 全年結算基準</strong>，將作為 2027 Q1 獎酬調整與 PIP 追蹤依據。</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <!-- Wolf Boss Review -->
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-orange-100 flex flex-col justify-between space-y-4">
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-orange-100 pb-2">
-                                <h4 class="text-lg font-bold text-primary-orange">狼人 (Wolf) - 考績評等：優等 (S)</h4>
-                                <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">核心關鍵戰力 / 留才重點</span>
+                                <h4 class="text-lg font-bold text-primary-orange">狼人 (Wolf) - 2026 考績評等：優等 (S)</h4>
+                                <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">核心關鍵戰力 / 2027 留才重點</span>
                             </div>
                             <div class="flex flex-wrap gap-2 mb-3 text-xs font-medium">
-                                <span class="bg-orange-50 text-orange-700 px-2 py-1 rounded border border-orange-200">已休 24天6小時 / 特休 30天</span>
-                                <span class="bg-green-50 text-green-700 px-2 py-1 rounded border border-green-200">年度出勤率 90.4%</span>
+                                <span class="bg-orange-50 text-orange-700 px-2 py-1 rounded border border-orange-200">全年已休 28天2小時 / 特休 30天</span>
+                                <span class="bg-green-50 text-green-700 px-2 py-1 rounded border border-green-200">全年出勤率 89.1%（1,846H）</span>
                                 <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded border border-gray-200">公出 24H（3次）</span>
                             </div>
                             <p class="text-gray-700 leading-relaxed text-sm">
-                                「從人力資源與產能穩定度來看，狼人是團隊中最具可預測性的高價值資產。全年享有 30 天（240H）特休，截至 12/10 僅使用 <strong>198H（24天6小時，共 33 筆）</strong>，尚餘 <strong>5天2小時</strong> 合法額度；除 9 月配合節點安排 42H 休假外，其餘多數月份均維持高出勤穩定度（如 2月 8H、8月 5H、10月 4H），並額外承擔 24H 公出任務。這種在合法休假權益內『自主調節工作負荷、零突發缺口』的節奏，正是資深核心戰力的標竿。」
+                                「以 2026 全年結算數據評估，狼人展現了高度穩健與可預測的組織價值。全年享有 30 天（240H）特休，總計實休 <strong>226H（28天2小時，共 37 筆）</strong>，全年未超休且尚餘 <strong>1天6小時（14H）</strong>；除 9 月（42H）與 12 月（36H）配合節點與年底消化假別外，多數月份出勤極度穩定（如 2月 8H、8月 5H、10月 4H），並額外承擔 24H 公出支援。能在合法權益內自主調節負荷並維持團隊交付穩定，是 2027 年最核心的留才基準。」
                             </p>
                         </div>
                         <div class="bg-orange-50/70 p-3.5 rounded-xl border border-orange-100 text-xs text-gray-700 leading-relaxed">
-                            <strong class="text-orange-800 block mb-1"><i class="fa-solid fa-compass mr-1"></i>用人與人力規劃建議：</strong>
-                            考績給予<strong>優等（調薪／獎金優先配置）</strong>，賦予 Mentor 與跨區備援傳承角色；同時須防範團隊產能過度集中於狼人的「單點依賴風險（SPOF）」，並於年底前依《勞基法》協助安排剩餘 5天2小時特休排休或未休結算。
+                            <strong class="text-orange-800 block mb-1"><i class="fa-solid fa-compass mr-1"></i>2026 結算與 2027 人力規劃建議：</strong>
+                            2026 考績核定<strong>優等（年終／調薪資源優先傾斜）</strong>，並依《勞基法》將未休 <strong>14H（1天6小時）</strong> 特休辦理折算工資或協商遞延至 2027 年；進入 2027 年須正式指派 Mentor 任務與跨員備援機制，降低產能過度集中於單一核心的「單點依賴風險（SPOF）」。
                         </div>
                     </div>
 
@@ -335,21 +349,21 @@
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-pink-100 flex flex-col justify-between space-y-4">
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-pink-100 pb-2">
-                                <h4 class="text-lg font-bold text-[#FF61F8]">爽人 (Chill) - 考績評等：不適任 (D)</h4>
-                                <span class="text-xs font-semibold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">高風險缺口 / 啟動 PIP 與替補</span>
+                                <h4 class="text-lg font-bold text-[#FF61F8]">爽人 (Chill) - 2026 考績評等：不適任 (D)</h4>
+                                <span class="text-xs font-semibold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">高風險缺口 / 2027 Q1 執行 PIP</span>
                             </div>
                             <div class="flex flex-wrap gap-2 mb-3 text-xs font-medium">
-                                <span class="bg-pink-50 text-[#FF61F8] px-2 py-1 rounded border border-pink-200">已休 40天1小時 / 特休 7天</span>
-                                <span class="bg-red-50 text-red-700 px-2 py-1 rounded border border-red-200">超休 33天1小時（5.7倍）</span>
-                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded border border-gray-200">累計 63 筆（32次零碎離崗）</span>
+                                <span class="bg-pink-50 text-[#FF61F8] px-2 py-1 rounded border border-pink-200">全年已休 44天4小時 / 特休 7天</span>
+                                <span class="bg-red-50 text-red-700 px-2 py-1 rounded border border-red-200">超休 37天4小時（6.4倍）</span>
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded border border-gray-200">累計 72 筆（39次零碎離崗）</span>
                             </div>
                             <p class="text-gray-700 leading-relaxed text-sm">
-                                「這已非單純的態度問題，而是嚴重的組織產能失血與排程風險。爽人全年特休僅 7 天（56H），截至 12/10 請假總量卻高達 <strong>321H（40天1小時）</strong>，超額 <strong>265H（33天1小時）</strong>、達法定特休的 <strong>5.7 倍</strong>；全年 63 筆請假中有 <strong>32 次為 1–4H 的碎片化缺勤</strong>（7 月單月更分散請假達 15 天／51H），11/27–12/03 連續 5 個工作日全休後，12 月前 10 日內又累計請假 38H，高頻且不可預測的缺席已嚴重拖累團隊協作與他人負擔。」
+                                「2026 全年結算已證實此席位存在結構性產能失血。爽人法定特休僅 7 天（56H），全年請假卻高達 <strong>356H（44天4小時）</strong>，超休 <strong>300H（37天4小時）</strong>、達額度 <strong>6.4 倍</strong>（年度出勤率僅 <strong>82.8%</strong>）；其中包含 <strong>39 次 1–4H 碎片化缺勤</strong>，繼 7 月單月 51H（15 天）後，12 月更進一步惡化至單月請假 <strong>73H（9天1小時，跨 15 個工作日、單月缺勤率達 39.7%）</strong>，年底幾近半數時間缺席，已實質侵蝕團隊調度彈性。」
                             </p>
                         </div>
                         <div class="bg-red-50/70 p-3.5 rounded-xl border border-red-100 text-xs text-gray-700 leading-relaxed">
-                            <strong class="text-red-800 block mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>合規退場與止血建議：</strong>
-                            人力管理切忌情緒性直接開除以免衍生違法解僱爭議。應立即由 HR 執行三步驟：<strong>① 假別與扣薪稽核</strong>（盤點超休時數之事／病／無薪假合規性與請假程序）；<strong>② 啟動 30 天書面 PIP（績效改善計畫）</strong>，設定具體出勤率與交付指標並留存輔導證據；<strong>③ 同步啟動業務拆解交接與 Backfill 備援招募</strong>，若 PIP 期滿未改善即依法定程序資遣汰換。
+                            <strong class="text-red-800 block mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>2026 結算處置與 2027 Q1 退場機制：</strong>
+                            嚴禁未經程序直接解僱以防勞資爭議。建議立即完成三項處置：<strong>① 2026 全年假別與薪資結算稽核</strong>（核對超休 300H 之無薪／事病假扣薪與請假佐證）；<strong>② 於 2027 年 1 月啟動 30 天書面 PIP（績效改善計畫）</strong>，訂定出勤率與交付硬指標並留存輔導紀錄；<strong>③ 同步進行職務拆分與 Backfill 備援招募</strong>，若 PIP 期滿未改善即依法資遣汰換。
                         </div>
                     </div>
                 </div>
@@ -357,10 +371,10 @@
                 <!-- Workforce Planning Team Summary -->
                 <div class="mt-6 bg-white/90 p-5 rounded-2xl border border-red-100 shadow-sm">
                     <h4 class="text-sm font-bold text-gray-800 mb-2 flex items-center">
-                        <i class="fa-solid fa-sitemap mr-2 text-primary-green"></i> 團隊整體人力配置結論（Workforce Planning Summary）
+                        <i class="fa-solid fa-sitemap mr-2 text-primary-green"></i> 2026 全年人力配置結算與 2027 展望（Workforce Planning Summary）
                     </h4>
                     <p class="text-xs md:text-sm text-gray-600 leading-relaxed">
-                        目前兩人年度總缺勤高達 <strong>519H（64天7小時）</strong>，但結構完全兩極：狼人屬於「計畫性、額度內」的正常休假（佔整體 38.2%），爽人則佔據了團隊 <strong>61.8% 的離崗時數</strong> 且集中於無預警短時段與年底連假。團隊實際正面臨<strong>「單一核心過度負載 + 邊際人力高度不穩定」</strong>的結構失衡。建議本季考績與資源分配明確拉開差距（優等留才獎酬 vs. PIP 淘汰機制），並將爽人職位列為優先重整或替補編制，避免長期損害高績效員工（狼人）的留任意願與團隊公平性。
+                        2026 全年兩人合計缺勤達 <strong>582H（72天6小時）</strong>，結構呈現極端兩極：狼人佔 <strong>38.8%</strong>（226H，全數位於 30 天合法特休內），爽人則佔據高達 <strong>61.2% 的離崗時數</strong>（356H，高度集中於無預警短時段與 12 月近四成缺勤）。這意味組織長期處於<strong>「核心戰力單點撐盤 + 邊際編制高度失效」</strong>的失衡狀態。邁入 2027 年，管理層必須透過明確的獎酬區隔（優等留才 vs. PIP 止血替補）重建出勤紀律與負荷公平性，方能確保 2027 年度專案產能穩定度。
                     </p>
                 </div>
             </div>
@@ -370,7 +384,7 @@
         <div id="view-calendar" class="hidden-view fade-in">
             <div class="glass-card p-6">
                 <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-2xl font-bold text-gray-800"><i class="fa-regular fa-calendar-check mr-2 text-primary-green"></i> 2026 員工出勤日曆</h3>
+                    <h3 class="text-2xl font-bold text-gray-800"><i class="fa-regular fa-calendar-check mr-2 text-primary-green"></i> 員工出勤日曆 (2026–2027)</h3>
                     <div class="flex gap-4 text-sm font-medium">
                         <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-primary-orange mr-2"></span>狼人 (請假)</span>
                         <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-[#EA5252] mr-2"></span>狼人 (公出)</span>
@@ -388,20 +402,41 @@
         // Data Structure based on User Prompt
         // Assuming Year 2026 to match the day of week as closely as possible
         
-        // Base working hours per month (Standard 5-day week, 8h/day, Jan-May 2026)
-        const monthlyWorkHours = {
-            '01': 176, // 22 days
-            '02': 160, // 20 days
-            '03': 176, // 22 days
-            '04': 176, // 22 days
-            '05': 168, // 21 days
-            '06': 168, // 21 days
-            '07': 184, // 23 days
-            '08': 168, // 21 days
-            '09': 176, // 22 days
-            '10': 168, // 21 days
-            '11': 168, // 21 days
-            '12': 184  // 23 days
+        // Base working hours per month by year (Standard 5-day week, 8h/day)
+        const monthlyWorkHoursByYear = {
+            '2026': {
+                '01': 176, // 22 days
+                '02': 160, // 20 days
+                '03': 176, // 22 days
+                '04': 176, // 22 days
+                '05': 168, // 21 days
+                '06': 168, // 21 days
+                '07': 184, // 23 days
+                '08': 168, // 21 days
+                '09': 176, // 22 days
+                '10': 168, // 21 days
+                '11': 168, // 21 days
+                '12': 184  // 23 days
+            },
+            '2027': {
+                '01': 168, // 21 days
+                '02': 160, // 20 days
+                '03': 184, // 23 days
+                '04': 176, // 22 days
+                '05': 168, // 21 days
+                '06': 176, // 22 days
+                '07': 176, // 22 days
+                '08': 176, // 22 days
+                '09': 176, // 22 days
+                '10': 168, // 21 days
+                '11': 176, // 22 days
+                '12': 184  // 23 days
+            }
+        };
+
+        const annualQuotaByYear = {
+            '2026': { '狼人': 30, '爽人': 7 },
+            '2027': { '狼人': 30, '爽人': 7 }
         };
 
         const employees = {
@@ -533,7 +568,9 @@
                     { date: '2026-12-17', hours: 2, isErrand: false },
                     { date: '2026-12-18', hours: 3, isErrand: false },
                     { date: '2026-12-28', hours: 8, isErrand: false },
-                    { date: '2026-12-29', hours: 4, isErrand: false }
+                    { date: '2026-12-29', hours: 4, isErrand: false },
+                    { date: '2026-12-30', hours: 8, isErrand: false },
+                    { date: '2026-12-31', hours: 2, isErrand: false }
                 ]
             }
         };
@@ -541,10 +578,12 @@
         const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
         const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
+        let selectedYear = '2026';
+
         // Aggregate Data processing
         let statsData = {
-            '狼人': { leave: [0,0,0,0,0,0,0,0,0,0,0,0], errand: [0,0,0,0,0,0,0,0,0,0,0,0] },
-            '爽人': { leave: [0,0,0,0,0,0,0,0,0,0,0,0], errand: [0,0,0,0,0,0,0,0,0,0,0,0] }
+            '狼人': { leave: new Array(12).fill(0), errand: new Array(12).fill(0) },
+            '爽人': { leave: new Array(12).fill(0), errand: new Array(12).fill(0) }
         };
 
         let totalLeaveWolf = 0;
@@ -552,6 +591,9 @@
         
         let usedLeaveWolf = 0;
         let usedLeaveChill = 0;
+
+        let monthlyChartInstance = null;
+        let totalLeaveChartInstance = null;
 
         const formatDaysHours = (hours) => {
             if (hours === 0) return '0天';
@@ -563,10 +605,25 @@
             return '0天';
         };
 
-        function processData() {
+        function resetStatsData() {
+            statsData = {
+                '狼人': { leave: new Array(12).fill(0), errand: new Array(12).fill(0) },
+                '爽人': { leave: new Array(12).fill(0), errand: new Array(12).fill(0) }
+            };
+            totalLeaveWolf = 0;
+            totalLeaveChill = 0;
+            usedLeaveWolf = 0;
+            usedLeaveChill = 0;
+        }
+
+        function processData(year = selectedYear) {
+            resetStatsData();
+            const yearPrefix = `${year}-`;
+
             Object.keys(employees).forEach(emp => {
                 employees[emp].records.forEach(rec => {
-                    const monthIndex = parseInt(rec.date.split('-')[1]) - 1;
+                    if (!rec.date.startsWith(yearPrefix)) return;
+                    const monthIndex = parseInt(rec.date.split('-')[1], 10) - 1;
                     if (monthIndex >= 0 && monthIndex < months.length) {
                         if (rec.isErrand) {
                             statsData[emp].errand[monthIndex] += rec.hours;
@@ -576,8 +633,8 @@
                             if (emp === '爽人') usedLeaveChill += rec.hours;
                         }
                         
-                        if(emp === '狼人') totalLeaveWolf += rec.hours;
-                        if(emp === '爽人') totalLeaveChill += rec.hours;
+                        if (emp === '狼人') totalLeaveWolf += rec.hours;
+                        if (emp === '爽人') totalLeaveChill += rec.hours;
                     }
                 });
             });
@@ -585,21 +642,26 @@
             // Calculate Days and Hours for Leave Summary
             const summaryEl = document.getElementById('leave-summary-header');
             if (summaryEl) {
-                const currentMonthIdx = 11; // December
+                const today = new Date();
+                const currentMonthIdx = year === String(today.getFullYear())
+                    ? today.getMonth()
+                    : (year === '2026' ? 11 : 0);
                 const wolfCurrentMonthLeave = statsData['狼人'].leave[currentMonthIdx];
                 const chillCurrentMonthLeave = statsData['爽人'].leave[currentMonthIdx];
+                const quotas = annualQuotaByYear[year] || { '狼人': 30, '爽人': 7 };
+                const monthLabel = year === String(today.getFullYear()) ? `當月已休 (${monthNames[currentMonthIdx]})` : `${monthNames[currentMonthIdx]}已休`;
 
                 summaryEl.innerHTML = `
                     <div class="flex flex-col items-center text-center">
                         <span class="text-primary-orange font-bold text-2xl md:text-3xl flex items-center gap-3"><i class="fa-solid fa-user-ninja"></i> 狼人</span>
-                        <span class="text-gray-600 font-medium mt-2 flex items-center gap-2">全年特休 30 天 / 整年已休 <strong class="text-primary-orange font-black text-xl px-2 py-1 bg-orange-100 rounded-md border border-orange-300 shadow-sm">${formatDaysHours(usedLeaveWolf)}</strong></span>
-                        <span class="text-gray-500 font-medium mt-2 text-sm">當月已休 <strong class="text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">${formatDaysHours(wolfCurrentMonthLeave)}</strong></span>
+                        <span class="text-gray-600 font-medium mt-2 flex items-center gap-2">${year} 全年特休 ${quotas['狼人']} 天 / 整年已休 <strong class="text-primary-orange font-black text-xl px-2 py-1 bg-orange-100 rounded-md border border-orange-300 shadow-sm">${formatDaysHours(usedLeaveWolf)}</strong></span>
+                        <span class="text-gray-500 font-medium mt-2 text-sm">${monthLabel} <strong class="text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">${formatDaysHours(wolfCurrentMonthLeave)}</strong></span>
                     </div>
                     <div class="hidden md:block w-px h-28 bg-gray-300 mx-4"></div>
                     <div class="flex flex-col items-center text-center mt-6 md:mt-0">
                         <span class="text-[#FF61F8] font-bold text-2xl md:text-3xl flex items-center gap-3"><i class="fa-solid fa-umbrella-beach"></i> 爽人</span>
-                        <span class="text-gray-600 font-medium mt-2 flex items-center gap-2">全年特休 7 天 / 整年已休 <strong class="text-[#FF61F8] font-black text-xl px-2 py-1 bg-[#FF61F8]/10 rounded-md border border-[#FF61F8]/40 shadow-sm">${formatDaysHours(usedLeaveChill)}</strong></span>
-                        <span class="text-gray-500 font-medium mt-2 text-sm">當月已休 <strong class="text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">${formatDaysHours(chillCurrentMonthLeave)}</strong></span>
+                        <span class="text-gray-600 font-medium mt-2 flex items-center gap-2">${year} 全年特休 ${quotas['爽人']} 天 / 整年已休 <strong class="text-[#FF61F8] font-black text-xl px-2 py-1 bg-[#FF61F8]/10 rounded-md border border-[#FF61F8]/40 shadow-sm">${formatDaysHours(usedLeaveChill)}</strong></span>
+                        <span class="text-gray-500 font-medium mt-2 text-sm">${monthLabel} <strong class="text-gray-700 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">${formatDaysHours(chillCurrentMonthLeave)}</strong></span>
                     </div>
                 `;
             }
@@ -609,34 +671,24 @@
             document.getElementById('total-leave-chill').innerText = usedLeaveChill + 'H';
         }
 
-        function renderTable() {
+        function renderTable(year = selectedYear) {
             const tbody = document.getElementById('stats-table-body');
             tbody.innerHTML = '';
+            const monthlyWorkHours = monthlyWorkHoursByYear[year];
 
             for (let idx = months.length - 1; idx >= 0; idx--) {
                 const m = months[idx];
                 const totalWork = monthlyWorkHours[m];
                 
                 const wolfLeave = statsData['狼人'].leave[idx];
-                const wolfErrand = statsData['狼人'].errand[idx];
                 const wolfAttend = totalWork - wolfLeave;
 
                 const chillLeave = statsData['爽人'].leave[idx];
-                const chillErrand = statsData['爽人'].errand[idx];
                 const chillAttend = totalWork - chillLeave;
-
-                const formatCell = (leave, errand) => {
-                    if (leave === 0 && errand === 0) return '<span class="text-gray-400">-</span>';
-                    let html = `<span class="font-bold text-gray-700">${leave + errand}H</span> <span class="text-xs text-gray-500 block mt-1">`;
-                    if (leave > 0) html += `休 ${leave}H `;
-                    if (errand > 0) html += `<span class="text-primary-red">公 ${errand}H</span>`;
-                    html += `</span>`;
-                    return html;
-                };
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="px-1 py-2 text-center font-bold text-sm text-gray-700">${monthNames[idx]}</td>
+                    <td class="px-1 py-2 text-center font-bold text-sm text-gray-700">${year}/${m}</td>
                     <td class="px-1 py-2 text-center"><span class="bg-gray-100 px-2 py-0.5 rounded-full text-xs font-semibold">${totalWork}H</span></td>
                     <td class="px-1 py-2 text-center border-l border-gray-100 font-semibold text-sm text-orange-600 bg-orange-50/10">${wolfAttend}H <span class="block text-xs text-orange-400 mt-0.5">出席率: ${((wolfAttend/totalWork)*100).toFixed(1)}%</span><span class="block text-xs text-orange-500 mt-0.5">當月已休: ${formatDaysHours(wolfLeave)}</span></td>
                     <td class="px-1 py-2 text-center border-l border-gray-100 font-semibold text-sm text-[#FF61F8] bg-[#FF61F8]/10">${chillAttend}H <span class="block text-xs text-[#FF61F8]/80 mt-0.5">出席率: ${((chillAttend/totalWork)*100).toFixed(1)}%</span><span class="block text-xs text-[#FF61F8] mt-0.5">當月已休: ${formatDaysHours(chillLeave)}</span></td>
@@ -645,27 +697,30 @@
             }
         }
 
-        function renderCharts() {
+        function renderCharts(year = selectedYear) {
             // Setup Bar Chart
+            if (monthlyChartInstance) {
+                monthlyChartInstance.destroy();
+            }
             const ctxBar = document.getElementById('monthlyChart').getContext('2d');
             
             const wolfTotalLeavePerMonth = statsData['狼人'].leave;
             const chillTotalLeavePerMonth = statsData['爽人'].leave;
 
-            new Chart(ctxBar, {
+            monthlyChartInstance = new Chart(ctxBar, {
                 type: 'bar',
                 data: {
                     labels: monthNames,
                     datasets: [
                         {
-                            label: '狼人請假時數',
+                            label: `${year} 狼人請假時數`,
                             data: wolfTotalLeavePerMonth,
                             backgroundColor: '#FF9D23',
                             borderRadius: 6,
                             barPercentage: 0.6
                         },
                         {
-                            label: '爽人請假時數',
+                            label: `${year} 爽人請假時數`,
                             data: chillTotalLeavePerMonth,
                             backgroundColor: '#FF61F8',
                             borderRadius: 6,
@@ -694,14 +749,18 @@
             });
 
             // Setup Donut Chart
+            if (totalLeaveChartInstance) {
+                totalLeaveChartInstance.destroy();
+            }
             const ctxDonut = document.getElementById('totalLeaveChart').getContext('2d');
-            new Chart(ctxDonut, {
+            const hasAnyLeave = usedLeaveWolf > 0 || usedLeaveChill > 0;
+            totalLeaveChartInstance = new Chart(ctxDonut, {
                 type: 'doughnut',
                 data: {
-                    labels: ['狼人', '爽人'],
+                    labels: hasAnyLeave ? ['狼人', '爽人'] : ['尚無請假紀錄'],
                     datasets: [{
-                        data: [usedLeaveWolf, usedLeaveChill],
-                        backgroundColor: ['#FF9D23', '#FF61F8'],
+                        data: hasAnyLeave ? [usedLeaveWolf, usedLeaveChill] : [1],
+                        backgroundColor: hasAnyLeave ? ['#FF9D23', '#FF61F8'] : ['#e2e8f0'],
                         borderWidth: 0,
                         hoverOffset: 4
                     }]
@@ -712,10 +771,66 @@
                     cutout: '75%',
                     plugins: {
                         legend: { display: false },
-                        tooltip: { callbacks: { label: function(context) { return ' ' + context.parsed + 'H'; } } }
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return hasAnyLeave ? (' ' + context.parsed + 'H') : ' 尚無請假紀錄';
+                                }
+                            }
+                        }
                     }
                 }
             });
+        }
+
+        function switchYear(year) {
+            if (!monthlyWorkHoursByYear[year]) return;
+            selectedYear = year;
+
+            const btn2026 = document.getElementById('btn-year-2026');
+            const btn2027 = document.getElementById('btn-year-2027');
+            if (btn2026) btn2026.className = `toggle-btn ${year === '2026' ? 'active' : 'inactive'} shadow-sm`;
+            if (btn2027) btn2027.className = `toggle-btn ${year === '2027' ? 'active' : 'inactive'} shadow-sm`;
+
+            const titleEl = document.getElementById('stats-table-title');
+            if (titleEl) titleEl.innerText = year === '2026' ? '2026 全年結算' : '2027 年度統計';
+
+            const totalStdHours = Object.values(monthlyWorkHoursByYear[year]).reduce((a, b) => a + b, 0);
+            const badgeEl = document.getElementById('stats-year-badge');
+            if (badgeEl) badgeEl.innerText = `標準總工時: ${totalStdHours.toLocaleString()}H`;
+
+            const barLabelEl = document.getElementById('bar-chart-year-label');
+            if (barLabelEl) barLabelEl.innerText = year;
+
+            const donutSubEl = document.getElementById('donut-chart-subtitle');
+            if (donutSubEl) donutSubEl.innerText = `${year} 年 1月至12月累計`;
+
+            const quotas = annualQuotaByYear[year] || { '狼人': 30, '爽人': 7 };
+            const quotaWolfEl = document.getElementById('donut-quota-wolf');
+            const quotaChillEl = document.getElementById('donut-quota-chill');
+            if (quotaWolfEl) quotaWolfEl.innerText = `特休 ${quotas['狼人']} 天`;
+            if (quotaChillEl) quotaChillEl.innerText = `特休 ${quotas['爽人']} 天`;
+
+            const noticeEl = document.getElementById('review-year-notice');
+            if (noticeEl) {
+                if (year === '2027') {
+                    noticeEl.classList.remove('hidden');
+                } else {
+                    noticeEl.classList.add('hidden');
+                }
+            }
+
+            processData(year);
+            renderTable(year);
+            renderCharts(year);
+
+            if (calendarInstance) {
+                const today = new Date();
+                const targetDate = year === String(today.getFullYear())
+                    ? today
+                    : (year === '2026' ? '2026-12-01' : `${year}-01-01`);
+                calendarInstance.gotoDate(targetDate);
+            }
         }
 
         let calendarInstance = null;
@@ -739,9 +854,14 @@
                 });
             });
 
+            const today = new Date();
+            const initialCalDate = selectedYear === String(today.getFullYear())
+                ? today
+                : (selectedYear === '2026' ? '2026-12-01' : `${selectedYear}-01-01`);
+
             calendarInstance = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
-                // initialDate removed so it defaults to current month
+                initialDate: initialCalDate,
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
@@ -763,7 +883,8 @@
         function exportToTXT() {
             const now = new Date();
             const timeString = now.toLocaleString('zh-TW', { hour12: false });
-            let content = "Happy Hours & Happy Work - 員工請假與公出明細\n";
+            const yearPrefix = `${selectedYear}-`;
+            let content = `Happy Hours & Happy Work - ${selectedYear} 年度員工請假與公出明細\n`;
             content += `匯出時間: ${timeString}\n`;
             content += "========================================\n\n";
 
@@ -772,16 +893,21 @@
                 content += `----------------------------------------\n`;
                 let totalLeave = 0;
                 let totalErrand = 0;
+                const yearRecords = employees[emp].records.filter(rec => rec.date.startsWith(yearPrefix));
                 
-                employees[emp].records.forEach(rec => {
-                    const type = rec.isErrand ? "公出" : "請假";
-                    content += `日期: ${rec.date} | 時數: ${rec.hours}H | 類型: ${type}\n`;
-                    if (rec.isErrand) {
-                        totalErrand += rec.hours;
-                    } else {
-                        totalLeave += rec.hours;
-                    }
-                });
+                if (yearRecords.length === 0) {
+                    content += `(${selectedYear} 年尚無紀錄)\n`;
+                } else {
+                    yearRecords.forEach(rec => {
+                        const type = rec.isErrand ? "公出" : "請假";
+                        content += `日期: ${rec.date} | 時數: ${rec.hours}H | 類型: ${type}\n`;
+                        if (rec.isErrand) {
+                            totalErrand += rec.hours;
+                        } else {
+                            totalLeave += rec.hours;
+                        }
+                    });
+                }
                 content += `----------------------------------------\n`;
                 content += `總請假時數: ${totalLeave}H\n`;
                 content += `總公出時數: ${totalErrand}H\n`;
@@ -792,7 +918,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '員工出勤明細_2026.txt';
+            a.download = `員工出勤明細_${selectedYear}.txt`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -845,9 +971,8 @@
             const dateSpan = document.getElementById('current-system-date');
             if (dateSpan) dateSpan.innerText = `${yyyy}-${mm}-${dd}`;
 
-            processData();
-            renderTable();
-            renderCharts();
+            const defaultYear = monthlyWorkHoursByYear[String(yyyy)] ? String(yyyy) : '2026';
+            switchYear(defaultYear);
             
             // Note: Calendar is initialized on first switch to avoid size glitch when hidden
         });
